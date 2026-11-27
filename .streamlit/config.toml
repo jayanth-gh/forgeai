@@ -1,0 +1,8 @@
+[theme]
+base = "light"
+primaryColor = "#111827"
+backgroundColor = "#FFFFFF"
+secondaryBackgroundColor = "#F8F9FA"
+textColor = "#111827"
+borderColor = "#E5E7EB"
+showSidebarBorder = true

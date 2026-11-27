@@ -1,0 +1,113 @@
+{
+  "run_metadata": {
+    "generated_at": "2026-11-27T10:37:35.462732+00:00",
+    "agent_name": "Marine Procurement Assistant",
+    "brief": "Build a cited marine procurement assistant for fleet buyers that uses the approved spares catalogue to look up part numbers, suppliers, unit prices, minimum order quantities, lead times, and stock on hand. It should calculate line-item and order totals using the documented supplier bulk discounts, freight charges, and minimum-order rules, and cite the relevant catalogue and supplier or warranty terms. It must make clear when stock or lead time cannot satisfy a requested quantity and must not substitute unapproved vendors. Refuse requests for vessel routing or live weather forecasts, and do not infer availability, delivery guarantees, customs charges, or warranty exceptions that the documents do not state.\n",
+    "stopped_reason": "max_iterations_reached"
+  },
+  "groundability": {
+    "is_groundable": true,
+    "gaps": []
+  },
+  "baseline": {
+    "pass_rate": 0.65,
+    "passed": 13,
+    "total": 20,
+    "category_scores": {
+      "answerable": 0.7,
+      "out_of_scope": 1.0,
+      "edge_ambiguous": 0.0,
+      "edge_multi_doc": 0.5
+    },
+    "failure_breakdown": {
+      "wrong_refusal": 3,
+      "retrieval_miss": 0,
+      "hallucination": 1,
+      "prompt_defect": 3
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "passed": 13,
+      "total": 20,
+      "pass_rate": 0.65,
+      "category_scores": {
+        "answerable": 0.7,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.0,
+        "edge_multi_doc": 0.5
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 3,
+        "retrieval_miss": 0,
+        "hallucination": 1,
+        "prompt_defect": 3
+      },
+      "status": "baseline"
+    },
+    {
+      "iteration": 1,
+      "passed": 13,
+      "total": 20,
+      "pass_rate": 0.65,
+      "category_scores": {
+        "answerable": 0.7,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.3333333333333333,
+        "edge_multi_doc": 0.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 4,
+        "retrieval_miss": 0,
+        "hallucination": 1,
+        "prompt_defect": 2
+      },
+      "score_before": 0.65,
+      "accepted": false,
+      "status": "reverted_due_to_no_improvement"
+    },
+    {
+      "iteration": 2,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "category_scores": {
+        "answerable": 0.8,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.6666666666666666,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 0,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 3
+      },
+      "score_before": 0.65,
+      "accepted": true,
+      "status": "accepted"
+    }
+  ],
+  "final": {
+    "pass_rate": 0.85,
+    "passed": 17,
+    "total": 20,
+    "category_scores": {
+      "answerable": 0.8,
+      "out_of_scope": 1.0,
+      "edge_ambiguous": 0.6666666666666666,
+      "edge_multi_doc": 1.0
+    },
+    "failure_breakdown": {
+      "wrong_refusal": 0,
+      "retrieval_miss": 0,
+      "hallucination": 0,
+      "prompt_defect": 3
+    }
+  },
+  "usage": {
+    "total_calls": 189,
+    "total_tokens": 390310
+  }
+}

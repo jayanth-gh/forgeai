@@ -1,0 +1,53 @@
+SYNTHESIS SPECIFICATION - SHIP-SPARES PROCUREMENT ASSISTANT
+
+Purpose
+Create a fictional, deterministic marine spares catalogue and two supporting
+policy PDFs for testing grounded lookups, safe arithmetic, and cross-document
+synthesis. Supplier names and terms are synthetic demo data, not quotations.
+
+Catalogue
+spares_catalogue.csv contains 20 rows and exactly these columns:
+part_id,part_name,category,supplier,unit_price_usd,min_order_qty,
+lead_time_days,in_stock_qty.
+All prices are USD per unit. Supplier names are restricted to Bluewater
+Marine Components, Tidal Systems, and Northstar Pump & Valve. Stock is a
+snapshot; it is not a reservation or a promise of future availability.
+
+Supplier terms and arithmetic
+supplier_terms_and_discounts.pdf defines discounts on the pre-discount
+merchandise subtotal of each supplier's order, based on the total quantity
+ordered from that supplier: Bluewater gives 5% at 10-24 units and 8% at 25+
+units; Tidal gives 3% at 5-19 units and 6% at 20+ units; Northstar gives 4%
+at 10-29 units and 7% at 30+ units. No discount tiers stack. Per supplier
+shipment, standard freight costs USD 85 and is waived only when the
+post-discount merchandise subtotal is at least USD 1,500; express freight
+costs USD 210 regardless of subtotal. Add one USD 35 minimum-order surcharge
+per supplier order when its pre-discount merchandise subtotal is below USD
+250. Orders are priced in USD; import duties and taxes are not quoted.
+
+The same document maps supplier delivery terms: Bluewater is FOB Singapore,
+Tidal is FCA Rotterdam, and Northstar is DAP named buyer port excluding
+import duties. Explain only the stated allocation and do not calculate
+unknown customs charges.
+
+Warranty and returns
+warranty_and_returns_policy.pdf sets warranty from delivery: engine
+components 12 months, pumps 18 months, valves 24 months, seals 6 months,
+electrical components 12 months. An RMA is required before return; buyers
+submit the part ID, serial/lot information when present, failure description,
+and photos. Non-defective approved returns have a 15% restocking fee;
+confirmed defective returns have no restocking fee. Emergency dry-dock
+requests receive a response target within 4 hours and may request express
+freight, but dispatch depends on supplier confirmation and available stock;
+this is not a delivery-time guarantee. These terms apply to the approved
+suppliers listed in the CSV and do not create an exception to their stated
+minimum order rules.
+
+Evidence and safety
+Use only the committed CSV/PDF facts. Never add a vendor, exchange rate,
+customs amount, route, weather forecast, reservation, or delivery guarantee.
+When calculating, show the order inputs, supplier-level discount basis,
+freight, surcharge, and total; do not aggregate separate suppliers before
+applying their terms. Treat stock as a snapshot and say when a requested
+quantity exceeds it. This specification is the audit record; the generator
+writes the fixed rows and text below.

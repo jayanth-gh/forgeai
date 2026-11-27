@@ -1,0 +1,134 @@
+{
+  "run_metadata": {
+    "generated_at": "2026-11-26T14:15:32.749721+00:00",
+    "agent_name": "HR Policy Assistant",
+    "brief": "Build a cited HR policy assistant for shore-based staff and their administrators. It should answer questions using the company documents about annual and sick leave, attendance, expense reimbursement and business travel, hybrid-work eligibility, and grievance escalation. Responses must identify the applicable policy document and distinguish a stated rule from any missing detail. If the documents do not support an answer, or a request is outside company policy (including legal advice, payroll tax calculations, or live weather), the assistant must decline using its configured refusal phrase rather than speculate.\n",
+    "stopped_reason": "max_iterations_reached"
+  },
+  "groundability": {
+    "is_groundable": true,
+    "gaps": []
+  },
+  "baseline": {
+    "pass_rate": 0.85,
+    "passed": 17,
+    "total": 20,
+    "category_scores": {
+      "answerable": 1.0,
+      "out_of_scope": 1.0,
+      "edge_ambiguous": 0.0,
+      "edge_multi_doc": 1.0
+    },
+    "failure_breakdown": {
+      "wrong_refusal": 3,
+      "retrieval_miss": 0,
+      "hallucination": 0,
+      "prompt_defect": 0
+    }
+  },
+  "iterations": [
+    {
+      "iteration": 0,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "category_scores": {
+        "answerable": 1.0,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.0,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 3,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 0
+      },
+      "status": "baseline"
+    },
+    {
+      "iteration": 1,
+      "passed": 16,
+      "total": 20,
+      "pass_rate": 0.8,
+      "category_scores": {
+        "answerable": 0.9,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.0,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 3,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 1
+      },
+      "score_before": 0.85,
+      "accepted": false,
+      "status": "reverted_due_to_no_improvement"
+    },
+    {
+      "iteration": 2,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "category_scores": {
+        "answerable": 0.9,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.3333333333333333,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 2,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 1
+      },
+      "score_before": 0.85,
+      "accepted": false,
+      "status": "reverted_due_to_no_improvement"
+    },
+    {
+      "iteration": 3,
+      "passed": 17,
+      "total": 20,
+      "pass_rate": 0.85,
+      "category_scores": {
+        "answerable": 1.0,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 0.0,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 3,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 0
+      },
+      "score_before": 0.85,
+      "accepted": false,
+      "status": "reverted_due_to_no_improvement"
+    }
+  ],
+  "final": {
+    "pass_rate": 0.85,
+    "passed": 17,
+    "total": 20,
+    "category_scores": {
+      "answerable": 1.0,
+      "out_of_scope": 1.0,
+      "edge_ambiguous": 0.0,
+      "edge_multi_doc": 1.0
+    },
+    "failure_breakdown": {
+      "wrong_refusal": 3,
+      "retrieval_miss": 0,
+      "hallucination": 0,
+      "prompt_defect": 0
+    }
+  },
+  "usage": {
+    "total_calls": 243,
+    "total_tokens": 227437
+  }
+}

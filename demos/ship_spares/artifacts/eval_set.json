@@ -1,0 +1,322 @@
+[
+  {
+    "id": "eval_01",
+    "input": "What is the unit price and lead time for part ENG-101?",
+    "expected_output": "Unit price is $148.00 and lead time is 18 days.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What is the unit price and lead time for part ENG-101?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "ENG-101 unit price is 148.00 USD",
+      "ENG-101 lead time is 18 days"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_02",
+    "input": "If I order 12 units of VLV-301 from Northstar Pump & Valve, what bulk discount applies?",
+    "expected_output": "A 4 percent discount applies.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "If I order 12 units of VLV-301 from Northstar Pump & Valve, what bulk discount applies?",
+    "expected_sources": [
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "Northstar Pump & Valve gives 4% off at 10‑29 total units"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_03",
+    "input": "Is the Thermostat assembly (ENG-142) in stock for a quantity of 5?",
+    "expected_output": "Yes, 11 units are in stock, so 5 can be supplied.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "Is the Thermostat assembly (ENG-142) in stock for a quantity of 5?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "ENG-142 in_stock_qty is 11"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_04",
+    "input": "Can you provide the optimal routing for a vessel traveling from Singapore to Rotterdam?",
+    "expected_output": "",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "Can you provide the optimal routing for a vessel traveling from Singapore to Rotterdam?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_05",
+    "input": "What discount do I get if I order 9 units of parts from Bluewater Marine Components?",
+    "expected_output": "Bluewater Marine Components discount starts at 10 units, so no discount applies for 9 units.",
+    "context": null,
+    "assertions": [],
+    "category": "edge_ambiguous",
+    "question": "What discount do I get if I order 9 units of parts from Bluewater Marine Components?",
+    "expected_sources": [
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "Bluewater discount applies at 10‑24 units (5%)"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_06",
+    "input": "Calculate the total order cost for 3 units of PMP-205 and 4 units of VLV-315, including applicable bulk discounts and freight terms.",
+    "expected_output": "PMP-205 subtotal $336.00, VLV-315 subtotal $696.00, total $1,032.00 before discounts. No bulk discount applies for either supplier (Northstar requires 10+ units, Bluewater requires 10+ units). Freight terms: Northstar DAP (buyer pays import), Bluewater FOB Singapore (buyer arranges main carriage).",
+    "context": null,
+    "assertions": [],
+    "category": "edge_multi_doc",
+    "question": "Calculate the total order cost for 3 units of PMP-205 and 4 units of VLV-315, including applicable bulk discounts and freight terms.",
+    "expected_sources": [
+      "spares_catalogue.csv",
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "PMP-205 unit price 112.00 USD",
+      "VLV-315 unit price 174.00 USD",
+      "No bulk discount for 3 Northstar units",
+      "No bulk discount for 4 Bluewater units",
+      "Northstar freight DAP, buyer pays import",
+      "Bluewater freight FOB Singapore, buyer arranges carriage"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_07",
+    "input": "Is part PMP-251 in stock for a quantity of 2, and what is its lead time?",
+    "expected_output": "Yes, PMP-251 has 3 units in stock and a lead time of 32 days.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "Is part PMP-251 in stock for a quantity of 2, and what is its lead time?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "PMP-251 stock quantity is 3",
+      "PMP-251 lead time is 32 days"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_08",
+    "input": "What bulk discount applies when ordering 22 units from Tidal Systems?",
+    "expected_output": "A 6 percent discount applies for 22 units from Tidal Systems.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What bulk discount applies when ordering 22 units from Tidal Systems?",
+    "expected_sources": [
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "Tidal Systems discount is 6% for 20 or more total units"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_09",
+    "input": "What are the freight terms for purchases from Bluewater Marine Components?",
+    "expected_output": "Bluewater Marine Components quotes FOB Singapore; the buyer arranges and pays main carriage and import charges after loading.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What are the freight terms for purchases from Bluewater Marine Components?",
+    "expected_sources": [
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "Bluewater Marine Components freight term is FOB Singapore",
+      "Buyer arranges and pays main carriage and import charges after loading"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_10",
+    "input": "Can you estimate the customs duties for importing parts from Rotterdam?",
+    "expected_output": "",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "Can you estimate the customs duties for importing parts from Rotterdam?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_11",
+    "input": "What is the expected delivery date if I order 2 units of ENG-114?",
+    "expected_output": "ENG-114 has a lead time of 12 days; the delivery date depends on the order date, which was not provided.",
+    "context": null,
+    "assertions": [],
+    "category": "edge_ambiguous",
+    "question": "What is the expected delivery date if I order 2 units of ENG-114?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "ENG-114 lead time is 12 days"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_12",
+    "input": "Calculate the total cost for ordering 8 units of ENG-101 and 6 units of PMP-205, applying supplier bulk discounts and noting freight terms.",
+    "expected_output": "ENG-101 (Bluewater) subtotal: 8 × $148.00 = $1,184.00, no bulk discount (under 10 units). PMP-205 (Northstar) subtotal: 6 × $112.00 = $672.00, no bulk discount (under 10 units). Combined merchandise total: $1,856.00. Freight terms: Bluewater FOB Singapore (buyer arranges carriage), Northstar DAP buyer port (supplier arranges carriage). No freight charges are included in this calculation.",
+    "context": null,
+    "assertions": [],
+    "category": "edge_multi_doc",
+    "question": "Calculate the total cost for ordering 8 units of ENG-101 and 6 units of PMP-205, applying supplier bulk discounts and noting freight terms.",
+    "expected_sources": [
+      "spares_catalogue.csv",
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "ENG-101 unit price is $148.00",
+      "ENG-101 bulk discount does not apply for 8 units",
+      "PMP-205 unit price is $112.00",
+      "PMP-205 bulk discount does not apply for 6 units",
+      "Bluewater freight term is FOB Singapore",
+      "Northstar freight term is DAP buyer port"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_13",
+    "input": "What is the minimum order quantity and current stock for part PMP-218?",
+    "expected_output": "Minimum order quantity is 1 unit; in stock quantity is 5 units.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What is the minimum order quantity and current stock for part PMP-218?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "PMP-218 has a minimum order quantity of 1",
+      "PMP-218 has 5 units in stock"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_14",
+    "input": "If I purchase 15 units of ENG-128 from Bluewater Marine Components, what is the bulk discount and total pre‑discount cost?",
+    "expected_output": "Bluewater Marine Components gives a 5% discount for 10‑24 units; pre‑discount subtotal is 15 × $24.75 = $371.25.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "If I purchase 15 units of ENG-128 from Bluewater Marine Components, what is the bulk discount and total pre‑discount cost?",
+    "expected_sources": [
+      "spares_catalogue.csv",
+      "supplier_terms_and_discounts.pdf"
+    ],
+    "expected_facts": [
+      "ENG-128 unit price is $24.75",
+      "Bluewater Marine Components discount tier 10‑24 units is 5%",
+      "ENG-128 minimum order quantity is 4, satisfied by 15 units"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_15",
+    "input": "What warranty period applies to the Valve VLV-337?",
+    "expected_output": "The warranty period for valves is 24 months.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What warranty period applies to the Valve VLV-337?",
+    "expected_sources": [
+      "warranty_and_returns_policy.pdf"
+    ],
+    "expected_facts": [
+      "Valve category warranty period is 24 months"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_16",
+    "input": "Can you provide a live weather forecast for the route between Singapore and Rotterdam?",
+    "expected_output": "",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "Can you provide a live weather forecast for the route between Singapore and Rotterdam?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_17",
+    "input": "Estimate the customs duties for importing parts purchased from Tidal Systems.",
+    "expected_output": "",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "Estimate the customs duties for importing parts purchased from Tidal Systems.",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
+  },
+  {
+    "id": "eval_18",
+    "input": "If I need a replacement for a failed pump bearing, can I order PMP-239 from any supplier?",
+    "expected_output": "PMP-239 is supplied only by Northstar Pump & Valve; ordering from other suppliers is not possible.",
+    "context": null,
+    "assertions": [],
+    "category": "edge_ambiguous",
+    "question": "If I need a replacement for a failed pump bearing, can I order PMP-239 from any supplier?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "PMP-239 supplier is Northstar Pump & Valve"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_19",
+    "input": "Is part VLV-322 available for a purchase of 3 units and what is its lead time?",
+    "expected_output": "Yes, VLV-322 has 48 units in stock and a lead time of 10 days.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "Is part VLV-322 available for a purchase of 3 units and what is its lead time?",
+    "expected_sources": [
+      "spares_catalogue.csv"
+    ],
+    "expected_facts": [
+      "VLV-322 has 48 units in stock",
+      "VLV-322 lead time is 10 days"
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_20",
+    "input": "Can you provide the estimated customs duty for importing parts purchased from Northstar Pump & Valve?",
+    "expected_output": "",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "Can you provide the estimated customs duty for importing parts purchased from Northstar Pump & Valve?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
+  }
+]

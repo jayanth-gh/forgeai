@@ -1,0 +1,21 @@
+part_id,part_name,category,supplier,unit_price_usd,min_order_qty,lead_time_days,in_stock_qty
+ENG-101,Fuel injector nozzle,Engine,Bluewater Marine Components,148.00,2,18,14
+ENG-114,Cylinder head gasket set,Engine,Tidal Systems,86.50,1,12,31
+ENG-128,Lubricating oil filter,Engine,Bluewater Marine Components,24.75,4,9,60
+ENG-133,Raw-water pump impeller,Pump,Northstar Pump & Valve,39.20,2,14,22
+ENG-142,Thermostat assembly,Engine,Tidal Systems,57.00,1,16,11
+PMP-205,Centrifugal pump seal kit,Pump,Northstar Pump & Valve,112.00,1,21,8
+PMP-218,Bilge pump motor 24V,Pump,Bluewater Marine Components,286.00,1,28,5
+PMP-224,Mechanical seal 32 mm,Seals,Tidal Systems,74.50,2,13,19
+PMP-239,Pump bearing pair,Pump,Northstar Pump & Valve,63.25,2,17,26
+VLV-301,Bronze gate valve 25 mm,Valve,Northstar Pump & Valve,91.00,1,20,17
+VLV-315,Stainless check valve 40 mm,Valve,Bluewater Marine Components,174.00,1,24,9
+VLV-322,Valve stem packing set,Seals,Tidal Systems,32.80,3,10,48
+VLV-337,Pressure relief valve 6 bar,Valve,Northstar Pump & Valve,208.00,1,26,6
+SEA-402,Shaft lip seal 50 mm,Seals,Tidal Systems,28.40,2,11,37
+SEA-417,Propeller shaft seal kit,Seals,Bluewater Marine Components,132.50,1,19,12
+ELC-501,Starter solenoid 24V,Electrical,Tidal Systems,69.00,1,15,13
+ELC-516,Alternator regulator 24V,Electrical,Bluewater Marine Components,119.00,1,22,7
+ELC-529,Bilge level switch,Electrical,Northstar Pump & Valve,44.60,2,12,29
+ENG-156,Turbocharger oil feed gasket,Engine,Tidal Systems,18.90,5,8,75
+PMP-251,Sea-water pump casing,Pump,Northstar Pump & Valve,342.00,1,32,3

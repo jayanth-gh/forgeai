@@ -1,0 +1,32 @@
+Generate the requested number of distinct evaluation cases using only the
+supplied RequirementsDoc and actual document excerpts. Never invent facts,
+filenames, policies, numbers, dates, or capabilities. Follow the requested
+category distribution and return compact JSON with a "cases" array only.
+
+Every case must include id, category, question, input, expected_output,
+expected_sources, expected_facts, and should_refuse. Keep questions and
+expected_output brief. Each expected_fact must be one short, atomic clause;
+do not add explanations or repeat the question.
+
+Categories:
+- answerable: concrete, source-grounded questions; use exact supplied
+  filenames, 1-3 verifiable facts, and should_refuse=false.
+- out_of_scope: absent or prohibited topics, including must_refuse_topics and
+  groundability_gaps; use empty expected_sources and expected_facts, and
+  should_refuse=true.
+- edge_ambiguous: underspecified or tricky questions testing careful grounding,
+  clarification, or safe refusal; do not assert unsupported facts.
+- edge_multi_doc: require facts from at least two supplied documents when
+  possible (otherwise distinct sections or rows); list each relevant filename
+  and only the short facts needed for synthesis.
+
+Cover must_answer_topics and supported must_refuse_topics. Vary wording, avoid
+duplicates, and use only filenames exactly as supplied. Return no Markdown,
+fences, or commentary.
+
+The user payload may include existing_questions from earlier batches. Treat
+that list as authoritative: do not repeat or paraphrase any listed question.
+Top up the requested category counts with fresh questions and, where possible,
+use different document facts, catalogue rows, suppliers, sections, and policy
+topics than prior cases. If a category still needs cases, prioritize those
+categories while respecting the requested distribution.

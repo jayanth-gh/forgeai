@@ -1,0 +1,41 @@
+SYNTHESIS SPECIFICATION - SHORE STAFF HR POLICY ASSISTANT
+
+Purpose
+Create a small, internally consistent fictional company policy set for
+testing document-grounded HR question answering. These are synthetic demo
+policies, not legal or employment advice.
+
+Document design and fixed facts
+1. leave_and_attendance_policy.pdf is the authority for leave and attendance:
+   24 annual leave days per calendar year; annual leave requests at least 10
+   working days ahead; supervisor decision within 3 working days; sick leave
+   notification before the shift; a medical certificate is required after 2
+   consecutive scheduled working days; at most 5 unused annual days carry
+   over and must be used by March 31; recognized company public holidays do
+   not consume annual leave.
+2. expense_and_travel_policy.pdf is the authority for reimbursement:
+   travel tiers A/B/C have daily per-diem caps of USD 75/55/40 and nightly
+   hotel caps of USD 220/170/130; itemized receipts are due within 10
+   calendar days after return; alcohol, personal minibar purchases, personal
+   commuting, and voluntary upgrades are not reimbursable. Approval is
+   supervisor up to USD 500, department head from USD 500.01 through USD
+   2,500, and director plus Finance above USD 2,500.
+3. hybrid_work_and_conduct_policy.pdf is the authority for hybrid work and
+   grievances: eligible shore staff with 90 days of service and satisfactory
+   performance may request up to 2 work-from-home days weekly with manager
+   approval; core office days are Tuesday and Wednesday; the monthly IT
+   stipend is capped at USD 35. A grievance normally goes to the supervisor;
+   if that person is involved or the concern is unresolved after 5 working
+   days, contact HR. HR acknowledges within 2 working days. The policy
+   explicitly points leave approvals to document 1 and travel/expense
+   approvals to document 2.
+
+Consistency and evidence rules
+Use only the facts above and in the committed PDFs. Do not invent jurisdiction,
+statutory rights, tax treatment, payroll calculations, weather, or exceptions.
+Keep all amounts in USD. Distinguish working days from calendar days and
+state approval authority thresholds without overlap. Make clear these are
+fictional demo rules. Preserve the cross-document references so evaluation
+questions can require combining hybrid-work/grievance rules with leave or
+expense approval rules. The generator writes the fixed source facts below;
+this specification is the audit record for those facts.
