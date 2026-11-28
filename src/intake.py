@@ -78,6 +78,7 @@ class IntakeInterviewer:
         unattended: bool = False,
         input_fn: Callable[[str], str] = input,
         output_fn: Callable[[str], Any] = print,
+        clarifying_questions: list[str] | None = None,
     ) -> RequirementsDoc:
         inventory = summarize_folder_inventory(docs_folder)
         document_excerpts = [
@@ -93,7 +94,11 @@ class IntakeInterviewer:
         clarifying_qa: list[dict[str, str]] = []
 
         if not unattended:
-            questions = self.generate_clarifying_questions(brief, inventory_text)[:5]
+            questions = (
+                clarifying_questions
+                if clarifying_questions is not None
+                else self.generate_clarifying_questions(brief, inventory_text)
+            )[:5]
             for question in questions:
                 output_fn(question)
                 answer = input_fn("Answer (press Enter to skip): ")

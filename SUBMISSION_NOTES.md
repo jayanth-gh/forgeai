@@ -26,6 +26,12 @@ full suite contains 61 passing tests.
 The verified Ship-Spares run used Gemini `gemini-3.5-flash-lite` for
 generator/agent and `gemini-3.1-flash-lite` for judge/critic.
 
+Both committed demos (`demos/hr_policy` and `demos/ship_spares`) were run with
+`--unattended` for reproducibility and to match the unseen-brief review mode;
+their `clarifying_qa` arrays are empty by design. Interactive intake asks up to
+five clarifying questions by default when `forge.py` runs without
+`--unattended`, and is also available in Tab 3 of the Streamlit UI.
+
 ## Reviewer commands
 
 Run the test suite:

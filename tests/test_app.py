@@ -5,7 +5,7 @@ from pathlib import Path
 from streamlit.testing.v1 import AppTest
 
 import app
-from src.schemas import AgentDefinition
+from src.schemas import AgentDefinition, RequirementsDoc
 
 
 def test_streamlit_discovers_ship_spares_first_and_other_demo():
@@ -312,6 +312,115 @@ def test_completed_custom_build_stays_on_build_tab_and_renders_results(
         )
     finally:
         app._cleanup_custom_directory(custom_demo["session_dir"])
+
+
+def test_custom_intake_mode_defaults_interactive_and_can_select_unattended(
+    monkeypatch,
+):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setattr(app, "_read_secret", lambda _: "")
+
+    app_test = AppTest.from_file(str(app.ROOT / "app.py")).run(timeout=30)
+    intake_radio = next(item for item in app_test.radio if item.label == "Intake mode")
+    assert intake_radio.value == "Interactive (ask up to 5 clarifying questions)"
+    assert any(item.label == "Generate Clarifying Questions" for item in app_test.button)
+
+    intake_radio.set_value("Unattended (skip questions)").run(timeout=30)
+    assert any(item.label == "Build agent" for item in app_test.button)
+    assert not any(
+        item.label == "Generate Clarifying Questions" for item in app_test.button
+    )
+
+
+def test_interactive_intake_answers_are_written_to_requirements_json():
+    workspace = app._save_intake_workspace(
+        "Build a grounded onboarding guide.",
+        [],
+    )
+    workspace["questions"] = [
+        "Who is the guide for?",
+        "Which onboarding step matters most?",
+        "What should the guide refuse to answer?",
+    ]
+
+    class FakeLLM:
+        def chat_structured(self, messages, schema, role):
+            payload = json.loads(messages[1]["content"])
+            assert role == "generator"
+            assert schema.__name__ == "RequirementsDoc"
+            return RequirementsDoc(
+                agent_name="Onboarding Guide",
+                purpose="Answer onboarding questions",
+                brief=payload["brief"],
+                clarifying_qa=payload["clarifying_qa"],
+                is_groundable=True,
+            )
+
+    try:
+        requirements = app._collect_interactive_requirements(
+            workspace,
+            ["New employees", "", "Payroll tax advice"],
+            llm_client=FakeLLM(),
+        )
+        stored = json.loads(
+            (workspace["artifacts_path"] / "requirements.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        assert requirements.clarifying_qa == [
+            {"question": "Who is the guide for?", "answer": "New employees"},
+            {
+                "question": "What should the guide refuse to answer?",
+                "answer": "Payroll tax advice",
+            },
+        ]
+        assert stored["clarifying_qa"] == requirements.clarifying_qa
+    finally:
+        app._cleanup_intake_workspace(workspace["workspace_dir"])
+
+
+def test_generate_clarifying_questions_saves_docs_and_caps_to_five(monkeypatch):
+    class UploadedDocument:
+        name = "policy.txt"
+
+        @staticmethod
+        def getvalue():
+            return b"Employees receive 20 leave days."
+
+    class FakeClient:
+        def __init__(self, provider):
+            assert provider == "ollama"
+
+    class FakeInterviewer:
+        def __init__(self, llm_client):
+            assert isinstance(llm_client, FakeClient)
+
+        @staticmethod
+        def generate_clarifying_questions(brief, folder_inventory):
+            assert brief == "Build a leave assistant."
+            assert "policy.txt" in folder_inventory
+            return [f"Question {index}?" for index in range(7)]
+
+    monkeypatch.setattr(app, "ResilientLLMClient", FakeClient)
+    monkeypatch.setattr(app, "IntakeInterviewer", FakeInterviewer)
+    workspace = app._generate_intake_questions(
+        "Build a leave assistant.",
+        [UploadedDocument()],
+        "ollama",
+        None,
+        "",
+    )
+    try:
+        assert workspace["questions"] == [
+            f"Question {index}?" for index in range(5)
+        ]
+        assert (workspace["docs_path"] / "policy.txt").read_bytes() == (
+            b"Employees receive 20 leave days."
+        )
+    finally:
+        app._cleanup_intake_workspace(workspace["workspace_dir"])
 
 
 def test_chat_input_is_outside_messages_container_and_turns_render_inside(

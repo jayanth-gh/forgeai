@@ -117,6 +117,12 @@ iteration 2 was accepted at 85.0%. The verified run used Gemini
 `gemini-3.5-flash-lite` for generator/agent and `gemini-3.1-flash-lite` for
 judge/critic.
 
+Both committed demos (`demos/hr_policy` and `demos/ship_spares`) were run with
+`--unattended` for reproducibility and to match the unseen-brief review mode;
+their `clarifying_qa` arrays are empty by design. Interactive intake asks up to
+five clarifying questions by default when running `forge.py` without
+`--unattended`, and is also available directly in Tab 3 of the Streamlit UI.
+
 ## Provider quickstarts
 
 The CLI commands accept the same provider choices. Configure Gemini or Groq
