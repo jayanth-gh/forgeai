@@ -119,9 +119,12 @@ judge/critic.
 
 Both committed demos (`demos/hr_policy` and `demos/ship_spares`) were run with
 `--unattended` for reproducibility and to match the unseen-brief review mode;
-their `clarifying_qa` arrays are empty by design. Interactive intake asks up to
-five clarifying questions by default when running `forge.py` without
-`--unattended`, and is also available directly in Tab 3 of the Streamlit UI.
+their `clarifying_qa` arrays are empty by design. Tab 3 of the Streamlit UI
+automatically assesses brief completeness when you select **Build Agent**: it
+asks zero to five clarifying questions only when high-impact details are
+genuinely missing, and builds immediately when the brief is already complete.
+The CLI still uses interactive intake by default; pass `--unattended` to skip
+clarifying questions.
 
 ## Provider quickstarts
 

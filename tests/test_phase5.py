@@ -679,6 +679,79 @@ def test_forge_unattended_writes_artifacts_and_agent_loads_in_runtime(
     assert "run_agent.py --agent" in capsys.readouterr().out
 
 
+def test_forge_loads_precomputed_requirements_without_running_intake(
+    monkeypatch, tmp_path
+):
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    out = tmp_path / "factory-output"
+    requirements_path = tmp_path / "requirements.json"
+    requirements = _requirements(
+        groundable=False,
+        gaps=[
+            GroundabilityGap(
+                description="Unsupported capability",
+                severity="blocking",
+                suggested_resolution="Add source documents",
+            )
+        ],
+    )
+    requirements_path.write_text(
+        requirements.model_dump_json(),
+        encoding="utf-8",
+    )
+
+    class FakeClient:
+        pass
+
+    class UnexpectedIntake:
+        def __init__(self, *_args, **_kwargs):
+            pytest.fail(
+                f"Precomputed requirements should skip intake: {_args}, {_kwargs}"
+            )
+
+    class BlockedGenerator:
+        def __init__(self, llm_client):
+            assert isinstance(llm_client, FakeClient)
+
+        def generate(self, loaded_requirements, docs_folder, allow_partial):
+            assert loaded_requirements.clarifying_qa == requirements.clarifying_qa
+            assert docs_folder == str(docs)
+            assert allow_partial is False
+            from src.intake import GroundabilityError
+
+            raise GroundabilityError(loaded_requirements)
+
+    monkeypatch.setattr(forge, "ResilientLLMClient", FakeClient)
+    monkeypatch.setattr(forge, "IntakeInterviewer", UnexpectedIntake)
+    monkeypatch.setattr(forge, "AgentGenerator", BlockedGenerator)
+
+    exit_code = forge.main(
+        [
+            "--brief",
+            "A literal brief",
+            "--docs",
+            str(docs),
+            "--out",
+            str(out),
+            "--unattended",
+            "--requirements-path",
+            str(requirements_path),
+        ]
+    )
+
+    assert exit_code == 2
+    saved_requirements = RequirementsDoc.model_validate_json(
+        (out / "requirements.json").read_text(encoding="utf-8")
+    )
+    assert saved_requirements.groundability_gaps[0].description == (
+        "Unsupported capability"
+    )
+    assert "Unsupported capability" in (out / "report.md").read_text(
+        encoding="utf-8"
+    )
+
+
 def test_forge_blocked_run_writes_requirements_and_report_with_exit_two(
     monkeypatch, tmp_path
 ):

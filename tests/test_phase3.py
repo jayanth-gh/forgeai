@@ -119,6 +119,37 @@ def test_intake_question_generator_limits_structured_response():
     assert questions == ["Q0", "Q1", "Q2", "Q3", "Q4"]
 
 
+def test_intake_question_generator_accepts_no_questions():
+    class FakeLLM:
+        def chat_structured(self, messages, schema, role):
+            assert messages[0]["role"] == "system"
+            assert role == "generator"
+            assert schema.__name__ == "ClarifyingQuestions"
+            return SimpleNamespace(questions=[])
+
+    assert IntakeInterviewer(FakeLLM()).generate_clarifying_questions(
+        "A complete brief", "[]"
+    ) == []
+
+
+def test_intake_accepts_empty_clarifying_questions_without_prompting(tmp_path):
+    class FakeLLM:
+        def chat_structured(self, messages, schema, role):
+            assert messages[0]["role"] == "system"
+            assert role == "generator"
+            assert schema.__name__ == "RequirementsDoc"
+            return make_requirements()
+
+    requirements = IntakeInterviewer(FakeLLM()).run_intake(
+        "A complete brief",
+        str(tmp_path),
+        prefetched_questions=[],
+        input_fn=lambda _: pytest.fail("No questions should request input"),
+    )
+
+    assert requirements.clarifying_qa == []
+
+
 def test_agent_generator_rejects_ungroundable_requirements(tmp_path):
     requirements = make_requirements(
         is_groundable=False,

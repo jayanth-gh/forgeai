@@ -100,6 +100,11 @@ def _build_parser() -> argparse.ArgumentParser:
         action="store_true",
         help="Reuse existing requirements, agent v0, and evaluation artifacts",
     )
+    parser.add_argument(
+        "--requirements-path",
+        type=Path,
+        help="Load precomputed requirements from this JSON file instead of running intake",
+    )
     return parser
 
 
@@ -130,7 +135,15 @@ def main(argv: list[str] | None = None) -> int:
         if args.provider is not None
         else ResilientLLMClient()
     )
-    if args.resume and paths["requirements"].is_file():
+    if args.requirements_path is not None:
+        if not args.requirements_path.is_file():
+            parser.error(f"Requirements file not found: {args.requirements_path}")
+        requirements = RequirementsDoc.model_validate_json(
+            args.requirements_path.read_text(encoding="utf-8")
+        )
+        _status("[intake] Loaded precomputed requirements")
+        _write_json(paths["requirements"], requirements)
+    elif args.resume and paths["requirements"].is_file():
         requirements = RequirementsDoc.model_validate_json(
             paths["requirements"].read_text(encoding="utf-8")
         )

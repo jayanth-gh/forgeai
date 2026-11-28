@@ -1,5 +1,6 @@
 import json
 import tempfile
+import threading
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -314,24 +315,468 @@ def test_completed_custom_build_stays_on_build_tab_and_renders_results(
         app._cleanup_custom_directory(custom_demo["session_dir"])
 
 
-def test_custom_intake_mode_defaults_interactive_and_can_select_unattended(
-    monkeypatch,
-):
+def test_custom_build_uses_one_adaptive_build_button(monkeypatch):
     monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     monkeypatch.delenv("LLM_PROVIDER", raising=False)
     monkeypatch.setattr(app, "_read_secret", lambda _: "")
 
     app_test = AppTest.from_file(str(app.ROOT / "app.py")).run(timeout=30)
-    intake_radio = next(item for item in app_test.radio if item.label == "Intake mode")
-    assert intake_radio.value == "Interactive (ask up to 5 clarifying questions)"
-    assert any(item.label == "Generate Clarifying Questions" for item in app_test.button)
-
-    intake_radio.set_value("Unattended (skip questions)").run(timeout=30)
-    assert any(item.label == "Build agent" for item in app_test.button)
+    assert not any(item.label == "Intake mode" for item in app_test.radio)
+    assert any(item.label == "Build Agent" for item in app_test.button)
+    iterations = next(
+        item
+        for item in app_test.number_input
+        if item.label == "Maximum optimizer iterations"
+    )
+    assert iterations.min == 0
+    assert iterations.value == 1
     assert not any(
         item.label == "Generate Clarifying Questions" for item in app_test.button
     )
+
+
+def test_custom_intake_fingerprint_tracks_brief_and_upload_metadata():
+    class UploadedDocument:
+        def __init__(self, name, contents):
+            self.name = name
+            self.contents = contents
+
+        def getvalue(self):
+            return self.contents
+
+    upload = UploadedDocument("guide.txt", b"guide")
+    fingerprint = app._intake_fingerprint("Build a guide.", [upload])
+
+    assert app._intake_fingerprint("Build a guide.", [upload]) == fingerprint
+    assert app._intake_fingerprint("Build a guide!", [upload]) != fingerprint
+    assert app._intake_fingerprint(
+        "Build a guide.",
+        [UploadedDocument("guide.txt", b"updated")],
+    ) != fingerprint
+    assert app._intake_fingerprint(
+        "Build a guide.",
+        [UploadedDocument("other.txt", b"guide")],
+    ) != fingerprint
+
+
+def test_adaptive_custom_build_runs_immediately_when_no_questions(monkeypatch):
+    workspace = {
+        "questions": [],
+        "workspace_dir": Path(tempfile.gettempdir()) / "intake-workspace",
+    }
+    calls = []
+
+    monkeypatch.setattr(app, "_generate_intake_questions", lambda *_: workspace)
+    monkeypatch.setattr(
+        app,
+        "_run_custom_intake_build",
+        lambda *args: calls.append(args) or (0, {"report.md": b"built"}),
+    )
+
+    returned_workspace, result = app._start_custom_build(
+        "A complete brief.",
+        [],
+        "ollama",
+        None,
+        "",
+        False,
+        1,
+    )
+
+    assert returned_workspace is workspace
+    assert result == (0, {"report.md": b"built"})
+    assert len(calls) == 1
+    assert calls[0][1] == []
+
+
+def test_adaptive_custom_build_waits_for_answers_then_writes_qa_and_builds(
+    monkeypatch,
+):
+    workspace = app._save_intake_workspace("Build a grounded onboarding guide.", [])
+    workspace["questions"] = [
+        "Who is the guide for?",
+        "What should the guide refuse to answer?",
+    ]
+    build_calls = []
+
+    class FakeClient:
+        def __init__(self, provider):
+            assert provider == "ollama"
+
+        def chat_structured(self, messages, schema, role):
+            payload = json.loads(messages[1]["content"])
+            assert role == "generator"
+            assert schema.__name__ == "RequirementsDoc"
+            return RequirementsDoc(
+                agent_name="Onboarding Guide",
+                purpose="Answer onboarding questions",
+                brief=payload["brief"],
+                clarifying_qa=payload["clarifying_qa"],
+                is_groundable=True,
+            )
+
+    monkeypatch.setattr(app, "ResilientLLMClient", FakeClient)
+    monkeypatch.setattr(
+        app,
+        "_generate_intake_questions",
+        lambda *_: workspace,
+    )
+    monkeypatch.setattr(
+        app,
+        "_run_forge_in_paths",
+        lambda *args, **kwargs: build_calls.append((args, kwargs))
+        or (0, {"report.md": b"built"}),
+    )
+    try:
+        pending_workspace, result = app._start_custom_build(
+            workspace["brief"],
+            [],
+            "ollama",
+            None,
+            "",
+            False,
+            1,
+        )
+        assert pending_workspace is workspace
+        assert result is None
+
+        result = app._run_custom_intake_build(
+            workspace,
+            ["New employees", ""],
+            "ollama",
+            None,
+            "",
+            False,
+            1,
+        )
+        stored = json.loads(
+            (workspace["artifacts_path"] / "requirements.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        assert stored["clarifying_qa"] == [
+            {"question": "Who is the guide for?", "answer": "New employees"}
+        ]
+        assert result == (0, {"report.md": b"built"})
+        assert build_calls[0][0][-1] == (
+            Path(workspace["artifacts_path"]) / "requirements.json"
+        )
+    finally:
+        app._cleanup_intake_workspace(workspace["workspace_dir"])
+
+
+def test_clarification_form_submits_and_finishes_on_build_tab(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.delenv("LLM_PROVIDER", raising=False)
+    monkeypatch.setattr(app, "_read_secret", lambda _: "")
+
+    workspace = app._save_intake_workspace(
+        "Build a grounded onboarding guide.",
+        [],
+    )
+    workspace["questions"] = ["Who is the guide for?"]
+    agent = AgentDefinition(
+        name="Onboarding Guide",
+        description="Answers from onboarding documents.",
+        system_prompt="Use the supplied onboarding documents.",
+    )
+
+    def fake_run_intake(self, brief, docs_folder, **kwargs):
+        assert isinstance(self, app.IntakeInterviewer)
+        assert Path(docs_folder).is_dir()
+        questions = kwargs["prefetched_questions"]
+        assert kwargs["unattended"] is False
+        input_fn = kwargs["input_fn"]
+        output_fn = kwargs["output_fn"]
+        clarifying_qa = []
+        for question in questions:
+            output_fn(question)
+            answer = input_fn("Answer (press Enter to skip): ")
+            if answer.strip():
+                clarifying_qa.append({"question": question, "answer": answer.strip()})
+        return RequirementsDoc(
+            agent_name="Onboarding Guide",
+            purpose="Answer onboarding questions",
+            brief=brief,
+            clarifying_qa=clarifying_qa,
+            is_groundable=True,
+        )
+
+    class FakeProcess:
+        def __init__(self):
+            self.stdout = iter(
+                [
+                    "[forge] Intake done\n",
+                    "[llm] 429 retry\n",
+                    "[forge] Artifacts written\n",
+                ]
+            )
+            self.returncode = 0
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            assert timeout is None or timeout > 0
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -1
+
+        def kill(self):
+            self.returncode = -9
+
+    popen_calls = []
+
+    def fake_popen(command, **kwargs):
+        assert command[2] == "forge.py"
+        assert command[1] == "-u"
+        assert kwargs["stdin"] is app.subprocess.DEVNULL
+        assert kwargs["stdout"] is app.subprocess.PIPE
+        assert kwargs["stderr"] is app.subprocess.STDOUT
+        assert kwargs["text"] is True
+        assert kwargs["bufsize"] == 1
+        assert kwargs["env"]["PYTHONUNBUFFERED"] == "1"
+        assert "--unattended" in command
+        assert "--requirements-path" in command
+        assert "--resume" not in command
+        popen_calls.append(command)
+        output_path = Path(command[command.index("--out") + 1])
+        output_files = {
+            "agent_definition.json": json.dumps(
+                agent.model_dump(mode="json")
+            ).encode("utf-8"),
+            "scorecard.json": b"{}",
+            "eval_set.json": b"[]",
+            "iteration_logs.json": b"[]",
+            "report.md": b"# Onboarding guide",
+        }
+        for filename, contents in output_files.items():
+            (output_path / filename).write_bytes(contents)
+        return FakeProcess()
+
+    monkeypatch.setattr(app.IntakeInterviewer, "run_intake", fake_run_intake)
+    monkeypatch.setattr(app.subprocess, "Popen", fake_popen)
+    app_test = AppTest.from_file(str(app.ROOT / "app.py"))
+    custom_demo = None
+    try:
+        app_test.run(timeout=30)
+        app_test.session_state["active_tab"] = "Build Custom Agent"
+        app_test.session_state["custom_intake_workspace"] = workspace
+        app_test.run(timeout=30)
+
+        assert not app_test.exception
+        assert any(
+            item.value == "A few quick clarifications needed before building"
+            for item in app_test.subheader
+        )
+        answer_input = next(
+            item
+            for item in app_test.text_input
+            if item.label == "Who is the guide for?"
+        )
+        answer_input.set_value("New employees")
+        app_test.form_submit_button[0].click().run(timeout=30)
+
+        assert not app_test.exception
+        assert len(popen_calls) == 1
+        assert app_test.session_state["active_tab"] == "Build Custom Agent"
+        assert app_test.session_state["custom_build_result"]["requirements"][
+            "clarifying_qa"
+        ] == [{"question": "Who is the guide for?", "answer": "New employees"}]
+        assert any(
+            "go to the 'Chat with Agent' tab" in item.value
+            for item in app_test.success
+        )
+        custom_demo = app_test.session_state.get("custom_demo")
+    finally:
+        if workspace["workspace_dir"].exists():
+            app._cleanup_intake_workspace(workspace["workspace_dir"])
+        if custom_demo:
+            app._cleanup_custom_directory(custom_demo["session_dir"])
+
+
+def test_forge_runner_times_out_and_marks_status_as_error(monkeypatch, tmp_path):
+    assert app.FORGE_TIMEOUT_SECONDS == 1200
+
+    class FakeStatus:
+        def __init__(self):
+            self.updates = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def update(self, **kwargs):
+            self.updates.append(kwargs)
+
+    class FakePlaceholder:
+        @staticmethod
+        def code(_):
+            pass
+
+    class FakeStreamlit:
+        def __init__(self):
+            self.status_widget = FakeStatus()
+
+        def status(self, label, expanded):
+            assert label == "Building agent..."
+            assert expanded is True
+            return self.status_widget
+
+        @staticmethod
+        def empty():
+            return FakePlaceholder()
+
+    stopped = threading.Event()
+
+    class BlockingStream:
+        def __iter__(self):
+            stopped.wait(timeout=1)
+            return iter(())
+
+    class FakeProcess:
+        returncode = None
+
+        @property
+        def stdout(self):
+            return BlockingStream()
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            assert timeout is None or timeout > 0
+            if not stopped.wait(timeout=timeout):
+                raise app.subprocess.TimeoutExpired("forge", timeout)
+            return self.returncode
+
+        def terminate(self):
+            self.returncode = -15
+            stopped.set()
+
+        def kill(self):
+            self.returncode = -9
+            stopped.set()
+
+    fake_st = FakeStreamlit()
+    process = FakeProcess()
+    monkeypatch.setattr(app, "st", fake_st)
+    monkeypatch.setattr(app, "FORGE_TIMEOUT_SECONDS", 0.01)
+    def fake_popen(command, **kwargs):
+        assert command[2] == "forge.py"
+        assert kwargs["stdin"] is app.subprocess.DEVNULL
+        return process
+
+    monkeypatch.setattr(app.subprocess, "Popen", fake_popen)
+
+    return_code, files = app._run_forge_in_paths(
+        tmp_path / "brief.md",
+        tmp_path / "docs",
+        tmp_path / "artifacts",
+        "ollama",
+        None,
+        "",
+        False,
+        1,
+        tmp_path / "requirements.json",
+    )
+
+    assert return_code == 124
+    assert files == {}
+    assert fake_st.status_widget.updates[-1]["state"] == "error"
+    assert "timed out" in fake_st.status_widget.updates[-1]["label"]
+
+
+def test_forge_runner_streams_combined_child_output(monkeypatch, tmp_path):
+    class FakeStatus:
+        def __init__(self):
+            self.updates = []
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *_):
+            return None
+
+        def update(self, **kwargs):
+            self.updates.append(kwargs)
+
+    class FakePlaceholder:
+        def __init__(self):
+            self.values = []
+
+        def code(self, value):
+            self.values.append(value)
+
+    class FakeStreamlit:
+        def __init__(self):
+            self.log_placeholder = FakePlaceholder()
+
+        @staticmethod
+        def status(label, expanded):
+            assert label == "Building agent..."
+            assert expanded is True
+            return FakeStatus()
+
+        def empty(self):
+            return self.log_placeholder
+
+    class FakeProcess:
+        stdout = iter(
+            [
+                "[forge] Intake done\n",
+                "[llm] 429 retry\n",
+                "[forge] Artifacts written\n",
+            ]
+        )
+        returncode = 0
+
+        def poll(self):
+            return self.returncode
+
+        def wait(self, timeout=None):
+            assert timeout is None or timeout > 0
+            return self.returncode
+
+    fake_st = FakeStreamlit()
+    output_path = tmp_path / "output"
+    output_path.mkdir()
+    (output_path / "report.md").write_text("built", encoding="utf-8")
+    monkeypatch.delenv("REQUEST_TIMEOUT_SECONDS", raising=False)
+    monkeypatch.setattr(app, "st", fake_st)
+
+    def fake_popen(command, **kwargs):
+        assert command[2] == "forge.py"
+        assert kwargs["stdin"] is app.subprocess.DEVNULL
+        assert kwargs["env"]["REQUEST_TIMEOUT_SECONDS"] == "45"
+        return FakeProcess()
+
+    monkeypatch.setattr(app.subprocess, "Popen", fake_popen)
+
+    return_code, files = app._run_forge_in_paths(
+        tmp_path / "brief.md",
+        tmp_path / "docs",
+        output_path,
+        "ollama",
+        None,
+        "",
+        False,
+        1,
+        tmp_path / "requirements.json",
+    )
+
+    assert return_code == 0
+    assert files == {"report.md": b"built"}
+    assert fake_st.log_placeholder.values[-1].splitlines() == [
+        "[forge] Intake done",
+        "[llm] 429 retry",
+        "[forge] Artifacts written",
+    ]
 
 
 def test_interactive_intake_answers_are_written_to_requirements_json():

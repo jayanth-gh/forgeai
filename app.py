@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import threading
 import zipfile
 from contextlib import contextmanager
 from pathlib import Path
@@ -32,6 +33,7 @@ PROVIDER_KEYS = {
     "gemini": "GEMINI_API_KEY",
     "groq": "GROQ_API_KEY",
 }
+FORGE_TIMEOUT_SECONDS = 1200
 
 
 def _read_secret(name: str) -> str:
@@ -556,18 +558,21 @@ def _run_forge_in_paths(
     api_key: str,
     allow_partial: bool,
     max_iterations: int,
-    resume: bool = False,
+    requirements_path: Path,
 ) -> tuple[int, dict[str, bytes]]:
     effective_provider = _effective_provider(provider, key_name, api_key)
     command = [
         sys.executable,
-        str(ROOT / "forge.py"),
+        "-u",
+        "forge.py",
         "--brief",
         str(brief_path),
         "--docs",
         str(docs_path),
         "--out",
         str(output_path),
+        "--requirements-path",
+        str(requirements_path),
         "--unattended",
         "--max-iterations",
         str(max_iterations),
@@ -576,71 +581,80 @@ def _run_forge_in_paths(
     ]
     if allow_partial:
         command.append("--allow-partial")
-    if resume:
-        command.append("--resume")
 
-    env = os.environ.copy()
+    env = {**os.environ, "PYTHONUNBUFFERED": "1"}
+    env.setdefault("REQUEST_TIMEOUT_SECONDS", "45")
     if key_name and api_key:
         env[key_name] = api_key
-    try:
-        completed = subprocess.run(
-            command,
-            cwd=ROOT,
-            env=env,
-            capture_output=True,
-            text=True,
-            errors="replace",
-            timeout=1800,
-            check=False,
+
+    with st.status("Building agent...", expanded=True) as status:
+        log_placeholder = st.empty()
+        log_lines: list[str] = []
+        timed_out = threading.Event()
+        process: subprocess.Popen[str] | None = None
+
+        def terminate_after_timeout() -> None:
+            if process is not None and process.poll() is None:
+                timed_out.set()
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+
+        timer = threading.Timer(FORGE_TIMEOUT_SECONDS, terminate_after_timeout)
+        timer.daemon = True
+        try:
+            process = subprocess.Popen(
+                command,
+                cwd=ROOT,
+                env=env,
+                stdin=subprocess.DEVNULL,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                bufsize=1,
+                errors="replace",
+            )
+            timer.start()
+            if process.stdout is None:
+                raise OSError("Forge process did not provide a stdout stream")
+            for line in process.stdout:
+                log_lines.append(line.rstrip("\r\n"))
+                log_placeholder.code("\n".join(log_lines))
+            return_code = process.wait()
+        except OSError:
+            status.update(label="Build could not be started", state="error")
+            raise
+        finally:
+            timer.cancel()
+            if process is not None and process.poll() is None:
+                process.terminate()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+
+        if timed_out.is_set():
+            status.update(
+                label=f"Build timed out after {FORGE_TIMEOUT_SECONDS} seconds",
+                state="error",
+            )
+            return 124, {}
+        status.update(
+            label="Build complete" if return_code == 0 else "Build failed",
+            state="complete" if return_code == 0 else "error",
         )
-    except subprocess.TimeoutExpired:
-        return 124, {}
-    if completed.returncode not in {0, 2}:
-        return completed.returncode, {}
+    if return_code not in {0, 2}:
+        return return_code, {}
 
     files = {
         path.name: path.read_bytes()
         for path in sorted(output_path.iterdir())
         if path.is_file()
     }
-    return completed.returncode, files
-
-
-def _custom_run(
-    brief: str,
-    uploads: list[Any],
-    provider: str,
-    key_name: str | None,
-    api_key: str,
-    allow_partial: bool,
-    max_iterations: int,
-) -> tuple[int, dict[str, bytes]]:
-    with tempfile.TemporaryDirectory(prefix="forgeai-streamlit-") as temp_root:
-        workspace = Path(temp_root)
-        docs_path = workspace / "docs"
-        docs_path.mkdir()
-        names: set[str] = set()
-        for upload in uploads:
-            filename = Path(upload.name).name
-            if Path(filename).suffix.lower() not in SUPPORTED_EXTENSIONS:
-                raise ValueError(f"Unsupported document type: {filename}")
-            if filename in names:
-                raise ValueError(f"Duplicate uploaded filename: {filename}")
-            names.add(filename)
-            (docs_path / filename).write_bytes(upload.getvalue())
-
-        brief_path = workspace / "brief.md"
-        brief_path.write_text(brief, encoding="utf-8")
-        return _run_forge_in_paths(
-            brief_path,
-            docs_path,
-            workspace / "artifacts",
-            provider,
-            key_name,
-            api_key,
-            allow_partial,
-            max_iterations,
-        )
+    return return_code, files
 
 
 def _cleanup_intake_workspace(workspace: str | Path) -> None:
@@ -712,10 +726,24 @@ def _generate_intake_questions(
     return workspace
 
 
+def _intake_fingerprint(brief: str, uploads: list[Any]) -> str:
+    uploaded_files = sorted(
+        (Path(upload.name).name, len(upload.getvalue()))
+        for upload in uploads
+    )
+    payload = json.dumps(
+        {"brief": brief, "uploads": uploaded_files},
+        ensure_ascii=False,
+        separators=(",", ":"),
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
 def _collect_interactive_requirements(
     workspace: dict[str, Any],
     answers: list[str],
     llm_client: Any = None,
+    unattended: bool = False,
 ) -> RequirementsDoc:
     answer_iterator = iter(answers)
     displayed_questions: list[str] = []
@@ -728,9 +756,10 @@ def _collect_interactive_requirements(
     requirements = IntakeInterviewer(llm_client=llm_client).run_intake(
         workspace["brief"],
         str(workspace["docs_path"]),
+        unattended=unattended,
         input_fn=read_answer,
         output_fn=displayed_questions.append,
-        clarifying_questions=workspace["questions"],
+        prefetched_questions=workspace["questions"],
     )
     if displayed_questions != workspace["questions"][:5]:
         raise ValueError("Intake questions changed while collecting answers")
@@ -741,6 +770,71 @@ def _collect_interactive_requirements(
         encoding="utf-8",
     )
     return requirements
+
+
+def _run_custom_intake_build(
+    workspace: dict[str, Any],
+    answers: list[str],
+    provider: str,
+    key_name: str | None,
+    api_key: str,
+    allow_partial: bool,
+    max_iterations: int,
+) -> tuple[int, dict[str, bytes]]:
+    effective_provider = _effective_provider(provider, key_name, api_key)
+    with _temporary_api_key(key_name, api_key):
+        client = ResilientLLMClient(provider=effective_provider)
+    _collect_interactive_requirements(
+        workspace,
+        answers,
+        llm_client=client,
+        unattended=not workspace["questions"],
+    )
+    return _run_forge_in_paths(
+        workspace["brief_path"],
+        workspace["docs_path"],
+        workspace["artifacts_path"],
+        provider,
+        key_name,
+        api_key,
+        allow_partial,
+        max_iterations,
+        Path(workspace["artifacts_path"]) / "requirements.json",
+    )
+
+
+def _start_custom_build(
+    brief: str,
+    uploads: list[Any],
+    provider: str,
+    key_name: str | None,
+    api_key: str,
+    allow_partial: bool,
+    max_iterations: int,
+) -> tuple[dict[str, Any], tuple[int, dict[str, bytes]] | None]:
+    workspace = _generate_intake_questions(
+        brief,
+        uploads,
+        provider,
+        key_name,
+        api_key,
+    )
+    if workspace["questions"]:
+        return workspace, None
+    try:
+        result = _run_custom_intake_build(
+            workspace,
+            [],
+            provider,
+            key_name,
+            api_key,
+            allow_partial,
+            max_iterations,
+        )
+    except (APIError, OSError, ValueError):
+        _cleanup_intake_workspace(workspace["workspace_dir"])
+        raise
+    return workspace, result
 
 
 def _zip_artifacts(files: dict[str, bytes]) -> bytes:
@@ -832,15 +926,15 @@ def _render_custom_tab(
         type=["pdf", "txt", "md", "csv"],
         accept_multiple_files=True,
     )
-    intake_mode = st.radio(
-        "Intake mode",
-        [
-            "Interactive (ask up to 5 clarifying questions)",
-            "Unattended (skip questions)",
-        ],
-        index=0,
-        key="custom_intake_mode",
-    )
+    uploads = uploads or []
+    fingerprint = _intake_fingerprint(brief, uploads)
+    previous_fingerprint = st.session_state.get("custom_intake_fingerprint")
+    if previous_fingerprint is not None and previous_fingerprint != fingerprint:
+        previous_workspace = st.session_state.pop("custom_intake_workspace", None)
+        if previous_workspace:
+            _cleanup_intake_workspace(previous_workspace["workspace_dir"])
+    st.session_state["custom_intake_fingerprint"] = fingerprint
+
     options = st.columns(2)
     allow_partial = options[0].checkbox(
         "Allow partial generation",
@@ -853,105 +947,81 @@ def _render_custom_tab(
         value=1,
         step=1,
     )
-    if intake_mode == "Interactive (ask up to 5 clarifying questions)":
-        if st.button(
-            "Generate Clarifying Questions",
-            disabled=not brief.strip() or not uploads,
-        ):
-            previous_workspace = st.session_state.pop("custom_intake_workspace", None)
-            if previous_workspace:
-                _cleanup_intake_workspace(previous_workspace["workspace_dir"])
-            try:
-                with st.spinner("Preparing documents and generating questions..."):
-                    st.session_state["custom_intake_workspace"] = (
-                        _generate_intake_questions(
-                            brief.strip(),
-                            uploads or [],
-                            provider,
-                            key_name,
-                            api_key,
-                        )
-                    )
-            except (APIError, OSError, ValueError) as error:
-                st.error(f"Could not generate clarifying questions: {error}")
-                return
-            st.rerun()
-
-        workspace = st.session_state.get("custom_intake_workspace")
-        if workspace:
-            st.subheader("Clarifying questions")
-            with st.form("custom_intake_answers"):
-                answers = [
-                    st.text_input(
-                        question,
-                        key=(
-                            "custom_intake_answer_"
-                            + str(index)
-                            + "_"
-                            + hashlib.sha256(question.encode("utf-8")).hexdigest()[:12]
-                        ),
-                    )
-                    for index, question in enumerate(workspace["questions"])
-                ]
-                submit_answers = st.form_submit_button(
-                    "Submit Answers & Build Agent",
-                    type="primary",
+    if st.button(
+        "Build Agent",
+        type="primary",
+        disabled=not brief.strip() or not uploads,
+    ):
+        previous_workspace = st.session_state.pop("custom_intake_workspace", None)
+        if previous_workspace:
+            _cleanup_intake_workspace(previous_workspace["workspace_dir"])
+        try:
+            with st.spinner("Assessing the brief and preparing the build..."):
+                workspace, build_result = _start_custom_build(
+                    brief.strip(),
+                    uploads,
+                    provider,
+                    key_name,
+                    api_key,
+                    allow_partial,
+                    int(max_iterations),
                 )
-            if submit_answers:
-                try:
-                    effective_provider = _effective_provider(
-                        provider, key_name, api_key
-                    )
-                    with _temporary_api_key(key_name, api_key):
-                        client = ResilientLLMClient(provider=effective_provider)
-                    with st.spinner("Running intake and building the agent..."):
-                        _collect_interactive_requirements(
-                            workspace,
-                            answers,
-                            llm_client=client,
-                        )
-                        exit_code, files = _run_forge_in_paths(
-                            workspace["brief_path"],
-                            workspace["docs_path"],
-                            workspace["artifacts_path"],
-                            provider,
-                            key_name,
-                            api_key,
-                            allow_partial,
-                            int(max_iterations),
-                            resume=True,
-                        )
-                except (APIError, OSError, ValueError) as error:
-                    st.error(f"Interactive intake or build failed: {error}")
-                    return
+            st.session_state["custom_intake_workspace"] = workspace
+            if build_result is not None:
+                with st.spinner("Running intake and building the agent..."):
+                    exit_code, files = build_result
                 _finish_custom_build(
                     exit_code,
                     files,
-                    uploads or [],
+                    uploads,
                     intake_workspace=workspace,
                 )
-    else:
-        run_clicked = st.button(
-            "Build agent",
-            type="primary",
-            disabled=not brief.strip() or not uploads,
-        )
-        if run_clicked:
+        except (APIError, OSError, ValueError) as error:
+            st.error(f"Intake or build failed: {error}")
+            return
+
+    workspace = st.session_state.get("custom_intake_workspace")
+    if workspace and workspace["questions"]:
+        st.subheader("A few quick clarifications needed before building")
+        with st.form("custom_intake_answers"):
+            answers = [
+                st.text_input(
+                    question,
+                    key=(
+                        "custom_intake_answer_"
+                        + str(index)
+                        + "_"
+                        + hashlib.sha256(question.encode("utf-8")).hexdigest()[:12]
+                    ),
+                    help="Optional — leave blank to use defaults.",
+                )
+                for index, question in enumerate(workspace["questions"])
+            ]
+            submit_answers = st.form_submit_button(
+                "Continue & Build Agent",
+                type="primary",
+            )
+        if submit_answers:
             try:
-                with st.spinner("Running the ForgeAI factory..."):
-                    exit_code, files = _custom_run(
-                        brief.strip(),
-                        uploads or [],
+                with st.spinner("Running intake and building the agent..."):
+                    exit_code, files = _run_custom_intake_build(
+                        workspace,
+                        answers,
                         provider,
                         key_name,
                         api_key,
                         allow_partial,
                         int(max_iterations),
                     )
-            except ValueError as error:
-                st.error(str(error))
+            except (APIError, OSError, ValueError) as error:
+                st.error(f"Intake or build failed: {error}")
                 return
-            _finish_custom_build(exit_code, files, uploads or [])
+            _finish_custom_build(
+                exit_code,
+                files,
+                uploads,
+                intake_workspace=workspace,
+            )
 
     build_result = st.session_state.get("custom_build_result", {})
     files = build_result.get(
@@ -1029,7 +1099,9 @@ def _finish_custom_build(
     intake_workspace: dict[str, Any] | None = None,
 ) -> None:
     if exit_code == 124:
-        st.error("The factory run timed out after 30 minutes.")
+        st.error(
+            f"The factory run timed out after {FORGE_TIMEOUT_SECONDS // 60} minutes."
+        )
         return
     if exit_code not in {0, 2} or not files:
         st.error(
