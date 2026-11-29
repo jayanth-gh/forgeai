@@ -4,53 +4,54 @@
 
 **Live Demo:** [Open ForgeAI on Streamlit](https://forgeai-jayanth.streamlit.app/)
 
-ForgeAI builds document-grounded agents, evaluates them against source-derived
-cases, and applies bounded, regression-checked refinements.
+ForgeAI builds agents grounded in documents, evaluates them against cases derived
+from those documents, and applies up to three rounds of changes while reverting
+regressions.
 
 ## Architecture
 
-1. **Intake** turns a brief and extracted document evidence into requirements;
-   blocking groundability gaps stop generation unless partial generation is
-   explicitly allowed.
-2. **Agent generation** produces a declarative agent with minimal tools and
-   retrieval/output settings.
-3. **Evaluation generation** creates answerable, out-of-scope, ambiguous, and
-   multi-document cases grounded in the supplied files.
-4. **Baseline judging** runs each case and combines deterministic checks with a
-   pointwise LLM judge.
-5. **Critic optimization** proposes targeted patches for up to three rounds;
-   regressions are reverted.
+1. **Intake** converts a brief and extracted document evidence into requirements.
+   Blocking groundability gaps stop generation unless partial generation is
+   enabled.
+2. **Agent generation** creates a declarative agent with a minimal set of tools
+   and retrieval and output settings.
+3. **Evaluation generation** builds answerable, out-of-scope, ambiguous, and
+   multi-document cases from the supplied files.
+4. **Baseline judging** scores each case with deterministic checks and an
+   LLM judge.
+5. **Critic optimization** proposes targeted patches for up to three rounds and
+   reverts regressions.
 6. **Reporting** writes the final agent, evaluation set, iteration logs,
-   scorecard, and candid Markdown report.
+   scorecard, and Markdown report.
 
-The client routes `generator`, `agent`, `judge`, and `critic` requests through
-`MODEL_GENERATOR`, `MODEL_AGENT`, `MODEL_JUDGE`, and `MODEL_CRITIC`, respectively.
-Requests use a finite timeout (`REQUEST_TIMEOUT_SECONDS`, default 90 seconds);
-429 backoff is capped by `MAX_RETRY_SLEEP_SECONDS` (default 25 seconds). Daily
-quota errors and longer `Retry-After` values trigger a fast local Ollama
-fallback (`FALLBACK_MODEL`).
+The client routes `generator`, `agent`, `judge`, and `critic` requests to
+`MODEL_GENERATOR`, `MODEL_AGENT`, `MODEL_JUDGE`, and `MODEL_CRITIC`. Requests use
+a finite timeout (`REQUEST_TIMEOUT_SECONDS`, 90 seconds by default). Tab 3 uses
+45 seconds when this setting is unset. `MAX_RETRY_SLEEP_SECONDS` caps 429
+backoff at 25 seconds by default. Daily quota errors and longer `Retry-After`
+values trigger a local Ollama fallback (`FALLBACK_MODEL`).
 
-Provider selection is `--provider auto|gemini|groq|ollama` on both CLIs, or
-`LLM_PROVIDER` in `.env`. `auto` prefers Gemini, then Groq, then local Ollama
+Both CLIs accept `--provider auto|gemini|groq|ollama`; set `LLM_PROVIDER` in
+`.env` to choose a default. `auto` selects Gemini, then Groq, then local Ollama
 based on available API keys. Gemini uses `GEMINI_BASE_URL` and role-specific
-`GEMINI_MODEL_*` settings; it falls back to Groq when configured, otherwise to
-Ollama. Ollama uses `FALLBACK_BASE_URL` and `FALLBACK_MODEL`, with optional
+`GEMINI_MODEL_*` settings. It falls back to Groq when configured, or Ollama
+otherwise. Ollama uses `FALLBACK_BASE_URL` and `FALLBACK_MODEL`; optional
 `OLLAMA_MODEL_GENERATOR`, `OLLAMA_MODEL_AGENT`, `OLLAMA_MODEL_JUDGE`, and
-`OLLAMA_MODEL_CRITIC` overrides.
+`OLLAMA_MODEL_CRITIC` variables override models by role.
 
 ### Grounding and judge-bias safeguards
 
-Intake checks extracted document excerpts, not just filenames or short
-inventory snippets. It records unsupported capabilities as groundability gaps;
-blocking gaps prevent normal agent generation, and partial agents are instructed
-to refuse those topics.
+Intake checks extracted document excerpts, not only filenames or short inventory
+snippets. It records unsupported capabilities as groundability gaps. Blocking
+gaps stop normal generation; partial agents are instructed to refuse those
+topics.
 
-The judge evaluates one answer at a time with an atomic factual checklist rather
-than ranking answers. Evidence and expected-fact order are deterministically
-shuffled to reduce position bias. The judge uses the separate `judge` model role
-without agent identity, mitigating self-preference. Its rubric ignores style,
-length, and polish, reducing verbosity bias; deterministic source, citation,
-refusal, and numeric checks supplement the model verdict.
+The judge scores each answer against an atomic factual checklist. It does not
+rank answers. Evidence and expected-fact order are shuffled deterministically to
+reduce position bias. The separate `judge` model role receives no agent
+identity, which reduces self-preference. The rubric ignores style, length, and
+polish; deterministic source, citation, refusal, and numeric checks supplement
+the model verdict.
 
 ## Setup and quickstart
 
@@ -63,9 +64,9 @@ pip install -r requirements.txt
 if (-not (Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
-Configure provider/model settings in `.env` if needed. A Groq API key is
-optional when running locally. The copy command leaves an existing `.env`
-unchanged. Settings and defaults are listed in `.env.example`.
+Set provider and model options in `.env` as needed. Local runs do not require a
+Groq API key. The copy command preserves an existing `.env`. See `.env.example`
+for settings and defaults.
 
 Run the factory interactively:
 
@@ -73,8 +74,8 @@ Run the factory interactively:
 python forge.py --brief "Answer staff questions from the policy files." --docs .\docs --out .\runs\staff-policy
 ```
 
-For zero-API-key local execution, ensure the configured model is pulled in
-Ollama. For slower CPU-only machines, increase the request timeout as needed:
+For local runs without an API key, pull the configured model in Ollama. On
+slower CPU-only machines, increase the request timeout as needed:
 
 ```powershell
 $env:FALLBACK_MODEL = "qwen3:4b-instruct"
@@ -83,9 +84,9 @@ $env:MIN_DELAY_SECONDS = "0"
 python forge.py --brief "Answer staff questions from the policy files." --docs .\docs --out .\runs\staff-policy --provider ollama
 ```
 
-Add `--resume` to reuse existing `requirements.json`,
-`agent_definition_v0.json`, and `eval_set.json` artifacts in the output folder.
-Completed baseline and optimizer evaluations are checkpointed as they finish.
+Use `--resume` to reuse existing `requirements.json`,
+`agent_definition_v0.json`, and `eval_set.json` files in the output folder.
+Baseline and optimizer evaluations are checkpointed as they finish.
 
 Run it unattended:
 
@@ -107,35 +108,33 @@ Omit `--query` to start an interactive chat session.
 
 ## Demonstrations
 
-Both demo datasets are reproducible with
-`python demos\build_demo_docs.py`. Their briefs, synthesis
-specifications, source files, and factory artifacts are stored under `demos/`.
+Rebuild both demo datasets with `python demos\build_demo_docs.py`. Their briefs,
+synthesis specifications, source files, and factory artifacts are under
+`demos/`.
 
 | Demo | Baseline → final pass rate | Selected tools | Report |
 |---|---:|---|---|
 | Shore Staff HR Policy | 85% → 85% (17/20) | none | [Run report](demos/hr_policy/artifacts/report.md) |
 | Ship-Spares Procurement | 65.0% (13/20) → 85.0% (17/20) | `csv_lookup`, `calculator` | [Run report](demos/ship_spares/artifacts/report.md) |
 
-Ship-Spares iteration 1 was reverted at 65.0% (`reverted_due_to_no_improvement`);
-iteration 2 was accepted at 85.0%. The verified run used Gemini
+Ship-Spares iteration 1 was reverted at 65.0%
+(`reverted_due_to_no_improvement`). Iteration 2 raised the score to 85.0%. The
+verified run used Gemini
 `gemini-3.5-flash-lite` for generator/agent and `gemini-3.1-flash-lite` for
 judge/critic.
 
-Both committed demos (`demos/hr_policy` and `demos/ship_spares`) were run with
-`--unattended` for reproducibility and to match the unseen-brief review mode;
-their `clarifying_qa` arrays are empty by design. Tab 3 of the Streamlit UI
-automatically assesses brief completeness when you select **Build Agent**: it
-asks zero to five clarifying questions only when high-impact details are
-genuinely missing, and builds immediately when the brief is already complete.
-The CLI still uses interactive intake by default; pass `--unattended` to skip
-clarifying questions.
+Both committed demos were run with `--unattended` to make the runs reproducible
+and match the unseen-brief review mode. Their `clarifying_qa` arrays are empty
+by design. In Tab 3, **Build Agent** checks brief completeness and asks zero to
+five questions when high-impact details are missing; complete briefs proceed
+directly to the build. The CLI asks clarifying questions by default; pass
+`--unattended` to skip them.
 
 ## Provider quickstarts
 
-The CLI commands accept the same provider choices. Configure Gemini or Groq
-credentials in `.env` (or the Streamlit secrets configuration); Ollama needs no
-API key. The Streamlit UI starts with `streamlit run app.py`; select the
-provider in its sidebar.
+Both CLIs accept the provider choices above. Configure Gemini or Groq credentials
+in `.env` or Streamlit secrets; Ollama needs no API key. Start the Streamlit UI
+with `streamlit run app.py` and choose a provider in the sidebar.
 
 ### Gemini
 
