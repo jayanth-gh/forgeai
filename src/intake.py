@@ -1,5 +1,3 @@
-"""Interview users and validate requested capabilities against available evidence."""
-
 import json
 from pathlib import Path
 from typing import Any, Callable

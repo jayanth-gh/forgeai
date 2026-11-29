@@ -1,5 +1,3 @@
-"""Command-line chat runner for declarative ForgeAI agents."""
-
 import argparse
 from pathlib import Path
 from typing import Any

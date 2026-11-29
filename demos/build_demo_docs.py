@@ -1,5 +1,3 @@
-"""Build deterministic PDF and CSV source documents for the ForgeAI demos."""
-
 import csv
 from datetime import datetime, timezone
 from pathlib import Path

@@ -1,5 +1,3 @@
-"""Autonomous ForgeAI agent factory CLI."""
-
 import argparse
 import json
 import os

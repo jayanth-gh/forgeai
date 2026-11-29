@@ -1,5 +1,3 @@
-"""Build machine-readable scorecards and candid Markdown reports."""
-
 import json
 from datetime import datetime, timezone
 from typing import Any

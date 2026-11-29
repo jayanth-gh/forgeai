@@ -1,5 +1,3 @@
-"""Safe executable tools exposed to generated ForgeAI agents."""
-
 import ast
 import csv
 import math

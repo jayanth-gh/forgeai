@@ -1,5 +1,3 @@
-"""Load supported reference documents into a consistent structure."""
-
 import csv
 from pathlib import Path
 from typing import Any

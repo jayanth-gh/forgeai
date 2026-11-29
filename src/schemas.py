@@ -1,5 +1,3 @@
-"""Strict data contracts used throughout ForgeAI."""
-
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator

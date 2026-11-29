@@ -1,5 +1,3 @@
-"""Generate declarative ForgeAI agents from grounded requirements."""
-
 import json
 import re
 

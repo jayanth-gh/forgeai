@@ -1,5 +1,3 @@
-"""Deterministic and bias-mitigated evaluation of ForgeAI agent turns."""
-
 import json
 import random
 import sys

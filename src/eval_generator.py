@@ -1,5 +1,3 @@
-"""Generate document-grounded evaluation suites."""
-
 import json
 import re
 import sys

@@ -1,5 +1,3 @@
-"""OpenAI-compatible LLM client with pacing, retries, and local failover."""
-
 import json
 import math
 import os

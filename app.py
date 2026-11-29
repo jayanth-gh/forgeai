@@ -1,5 +1,3 @@
-"""Streamlit interface for ForgeAI demos and custom agent builds."""
-
 import hashlib
 import io
 import json
