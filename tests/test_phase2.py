@@ -126,6 +126,57 @@ def test_agent_runtime_limits_tools_and_includes_output_contract(monkeypatch, tm
     assert any(message["role"] == "tool" for message in llm_client.calls[1][0])
 
 
+def test_agent_runtime_recovers_from_undeclared_tool_call(tmp_path):
+    responses = [
+        SimpleNamespace(
+            content=None,
+            tool_calls=[
+                SimpleNamespace(
+                    id="call-typo",
+                    type="function",
+                    function=SimpleNamespace(
+                        name="csv_logup",
+                        arguments=json.dumps({"filename": "records.csv"}),
+                    ),
+                )
+            ],
+        ),
+        SimpleNamespace(
+            content="I can't answer because the requested lookup tool is unavailable.",
+            tool_calls=None,
+        ),
+    ]
+
+    class FakeLLM:
+        def __init__(self):
+            self.calls = []
+
+        def chat_with_tools(self, messages, **kwargs):
+            self.calls.append((list(messages), kwargs))
+            return responses.pop(0)
+
+    llm_client = FakeLLM()
+    definition = AgentDefinition(
+        name="CSV helper",
+        description="Answers from CSV documents",
+        system_prompt="Use the provided tools and documents.",
+        tools=["csv_lookup"],
+    )
+
+    result = AgentRuntime(definition, str(tmp_path), llm_client).run_turn(
+        "Look up a record."
+    )
+
+    assert result["answer"].startswith("I can't answer")
+    assert result["tools_called"] == ["csv_logup"]
+    tool_observation = json.loads(llm_client.calls[1][0][-1]["content"])
+    assert tool_observation["error"] == (
+        "Error: Tool 'csv_logup' is not declared or allowed. "
+        "Available tools: csv_lookup."
+    )
+    assert llm_client.calls[1][0][-1]["tool_call_id"] == "call-typo"
+
+
 def test_cli_single_query_entrypoint(monkeypatch, tmp_path, capsys):
     import run_agent
 

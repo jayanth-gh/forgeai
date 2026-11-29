@@ -1,5 +1,7 @@
 # ForgeAI Submission Notes
 
+**Deployed app:** [https://forgeai-jayanth.streamlit.app/](https://forgeai-jayanth.streamlit.app/)
+
 ## Core requirements and verification
 
 | Requirement | Implementation paths | Focused tests (count) |

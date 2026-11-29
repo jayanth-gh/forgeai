@@ -1,26 +1,26 @@
 {
   "run_metadata": {
-    "generated_at": "2026-11-26T14:15:32.749721+00:00",
+    "generated_at": "2026-11-29T05:12:51.929146+00:00",
     "agent_name": "HR Policy Assistant",
     "brief": "Build a cited HR policy assistant for shore-based staff and their administrators. It should answer questions using the company documents about annual and sick leave, attendance, expense reimbursement and business travel, hybrid-work eligibility, and grievance escalation. Responses must identify the applicable policy document and distinguish a stated rule from any missing detail. If the documents do not support an answer, or a request is outside company policy (including legal advice, payroll tax calculations, or live weather), the assistant must decline using its configured refusal phrase rather than speculate.\n",
-    "stopped_reason": "max_iterations_reached"
+    "stopped_reason": "perfect_score"
   },
   "groundability": {
     "is_groundable": true,
     "gaps": []
   },
   "baseline": {
-    "pass_rate": 0.85,
-    "passed": 17,
+    "pass_rate": 0.9,
+    "passed": 18,
     "total": 20,
     "category_scores": {
       "answerable": 1.0,
       "out_of_scope": 1.0,
-      "edge_ambiguous": 0.0,
-      "edge_multi_doc": 1.0
+      "edge_ambiguous": 0.6666666666666666,
+      "edge_multi_doc": 0.5
     },
     "failure_breakdown": {
-      "wrong_refusal": 3,
+      "wrong_refusal": 2,
       "retrieval_miss": 0,
       "hallucination": 0,
       "prompt_defect": 0
@@ -29,17 +29,17 @@
   "iterations": [
     {
       "iteration": 0,
-      "passed": 17,
+      "passed": 18,
       "total": 20,
-      "pass_rate": 0.85,
+      "pass_rate": 0.9,
       "category_scores": {
         "answerable": 1.0,
         "out_of_scope": 1.0,
-        "edge_ambiguous": 0.0,
-        "edge_multi_doc": 1.0
+        "edge_ambiguous": 0.6666666666666666,
+        "edge_multi_doc": 0.5
       },
       "failure_breakdown": {
-        "wrong_refusal": 3,
+        "wrong_refusal": 2,
         "retrieval_miss": 0,
         "hallucination": 0,
         "prompt_defect": 0
@@ -48,87 +48,66 @@
     },
     {
       "iteration": 1,
-      "passed": 16,
+      "passed": 19,
       "total": 20,
-      "pass_rate": 0.8,
-      "category_scores": {
-        "answerable": 0.9,
-        "out_of_scope": 1.0,
-        "edge_ambiguous": 0.0,
-        "edge_multi_doc": 1.0
-      },
-      "failure_breakdown": {
-        "wrong_refusal": 3,
-        "retrieval_miss": 0,
-        "hallucination": 0,
-        "prompt_defect": 1
-      },
-      "score_before": 0.85,
-      "accepted": false,
-      "status": "reverted_due_to_no_improvement"
-    },
-    {
-      "iteration": 2,
-      "passed": 17,
-      "total": 20,
-      "pass_rate": 0.85,
-      "category_scores": {
-        "answerable": 0.9,
-        "out_of_scope": 1.0,
-        "edge_ambiguous": 0.3333333333333333,
-        "edge_multi_doc": 1.0
-      },
-      "failure_breakdown": {
-        "wrong_refusal": 2,
-        "retrieval_miss": 0,
-        "hallucination": 0,
-        "prompt_defect": 1
-      },
-      "score_before": 0.85,
-      "accepted": false,
-      "status": "reverted_due_to_no_improvement"
-    },
-    {
-      "iteration": 3,
-      "passed": 17,
-      "total": 20,
-      "pass_rate": 0.85,
+      "pass_rate": 0.95,
       "category_scores": {
         "answerable": 1.0,
         "out_of_scope": 1.0,
-        "edge_ambiguous": 0.0,
+        "edge_ambiguous": 0.6666666666666666,
         "edge_multi_doc": 1.0
       },
       "failure_breakdown": {
-        "wrong_refusal": 3,
+        "wrong_refusal": 1,
         "retrieval_miss": 0,
         "hallucination": 0,
         "prompt_defect": 0
       },
-      "score_before": 0.85,
-      "accepted": false,
-      "status": "reverted_due_to_no_improvement"
+      "score_before": 0.9,
+      "accepted": true,
+      "status": "accepted"
+    },
+    {
+      "iteration": 2,
+      "passed": 20,
+      "total": 20,
+      "pass_rate": 1.0,
+      "category_scores": {
+        "answerable": 1.0,
+        "out_of_scope": 1.0,
+        "edge_ambiguous": 1.0,
+        "edge_multi_doc": 1.0
+      },
+      "failure_breakdown": {
+        "wrong_refusal": 0,
+        "retrieval_miss": 0,
+        "hallucination": 0,
+        "prompt_defect": 0
+      },
+      "score_before": 0.95,
+      "accepted": true,
+      "status": "accepted"
     }
   ],
   "final": {
-    "pass_rate": 0.85,
-    "passed": 17,
+    "pass_rate": 1.0,
+    "passed": 20,
     "total": 20,
     "category_scores": {
       "answerable": 1.0,
       "out_of_scope": 1.0,
-      "edge_ambiguous": 0.0,
+      "edge_ambiguous": 1.0,
       "edge_multi_doc": 1.0
     },
     "failure_breakdown": {
-      "wrong_refusal": 3,
+      "wrong_refusal": 0,
       "retrieval_miss": 0,
       "hallucination": 0,
       "prompt_defect": 0
     }
   },
   "usage": {
-    "total_calls": 243,
-    "total_tokens": 227437
+    "total_calls": 123,
+    "total_tokens": 152140
   }
 }

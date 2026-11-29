@@ -77,7 +77,9 @@ class AgentRuntime:
         self.retriever = RAGRetriever(self.documents, agent_def.retrieval)
         self.llm_client = llm_client or ResilientLLMClient()
         self.tool_schemas = get_tools(list(agent_def.tools))
-        self._declared_tools = set(agent_def.tools)
+        self._allowed_tools = {
+            schema["function"]["name"] for schema in self.tool_schemas
+        }
 
     def _system_prompt(self, retrieved_chunks: list[dict[str, Any]]) -> str:
         contract = self.agent_def.output_contract
@@ -154,11 +156,28 @@ class AgentRuntime:
 
             for tool_call in tool_calls:
                 function = _field(tool_call, "function")
-                tool_name = _field(function, "name")
-                if tool_name not in self._declared_tools:
-                    raise ValueError(
-                        f"LLM requested undeclared tool: {tool_name}"
+                tool_name = str(_field(function, "name") or "")
+                call_id = _field(tool_call, "id")
+                tools_called.append(tool_name)
+                if not call_id:
+                    answer = "Error: LLM tool call did not contain a call ID."
+                    break
+                if tool_name not in self._allowed_tools:
+                    available_tools = ", ".join(sorted(self._allowed_tools)) or "(none)"
+                    result = {
+                        "error": (
+                            f"Error: Tool '{tool_name}' is not declared or allowed. "
+                            f"Available tools: {available_tools}."
+                        )
+                    }
+                    messages.append(
+                        {
+                            "role": "tool",
+                            "tool_call_id": call_id,
+                            "content": json.dumps(result, ensure_ascii=False),
+                        }
                     )
+                    continue
                 raw_arguments = _field(function, "arguments", "{}")
                 try:
                     arguments = (
@@ -177,10 +196,6 @@ class AgentRuntime:
                     result = {
                         "error": f"{type(error).__name__}: {error}",
                     }
-                call_id = _field(tool_call, "id")
-                if not call_id:
-                    raise ValueError("LLM tool call did not contain a call ID")
-                tools_called.append(tool_name)
                 messages.append(
                     {
                         "role": "tool",
@@ -188,6 +203,8 @@ class AgentRuntime:
                         "content": json.dumps(result, ensure_ascii=False),
                     }
                 )
+            if answer is not None:
+                break
 
         if answer is None:
             synthesis_instruction = (

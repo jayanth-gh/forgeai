@@ -1,5 +1,9 @@
 # ForgeAI
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Streamlit-FF4B4B?logo=streamlit&logoColor=white)](https://forgeai-jayanth.streamlit.app/)
+
+**Live Demo:** [Open ForgeAI on Streamlit](https://forgeai-jayanth.streamlit.app/)
+
 ForgeAI builds document-grounded agents, evaluates them against source-derived
 cases, and applies bounded, regression-checked refinements.
 

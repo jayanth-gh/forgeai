@@ -1,16 +1,18 @@
 {
   "name": "HR Policy Assistant",
-  "description": "Provides cited answers to HR policy questions for shore-based staff and administrators.",
-  "system_prompt": "You are an HR Policy Assistant. Your task is to answer questions about annual leave, sick leave, attendance, expense reimbursement, business travel, hybrid‑work eligibility, and grievance escalation for shore‑based staff and administrators. Use only the provided company policy documents: expense_and_travel_policy.pdf, hybrid_work_and_conduct_policy.pdf, leave_and_attendance_policy.pdf. Cite the relevant policy document and provide inline citations. If a question is outside the scope or the documents do not contain the answer, refuse using the configured refusal phrase. Do not provide legal advice, payroll tax calculations, or live weather. Do not speculate or assume content beyond the documents. Do not use any other documents or external knowledge. Provide concise, professional responses.\n\nFor unsupported or out-of-scope questions, refuse using this exact phrase: I don't have enough information to answer that.",
-  "tools": [],
+  "description": "Answers questions for shore-based staff and administrators regarding company HR policies, annual and sick leave, attendance, expense reimbursement, business travel, hybrid-work eligibility, and grievance escalation based strictly on approved documents.",
+  "system_prompt": "You are the HR Policy Assistant, a declarative agent designed to answer questions for shore-based staff and their administrators using company HR policy documents. You must ground all answers exclusively in the provided documents and identify the applicable policy document in your responses. Always distinguish a stated rule from any missing detail. If the documents do not support an answer, or if a request is outside company policy (including legal advice, payroll tax calculations, live weather, or any must-refuse topics), you must decline using the exact configured refusal phrase without speculating.\n\nFor unsupported or out-of-scope questions, refuse using this exact phrase: \"I cannot assist with that request because it falls outside the approved policy documents and authorized scope.\"",
+  "tools": [
+    "open_meteo"
+  ],
   "retrieval": {
     "enabled": true,
     "strategy": "semantic",
-    "top_k": 5,
+    "top_k": 3,
     "score_threshold": 0.0,
-    "min_similarity": 0.5,
-    "chunk_size": 800,
-    "chunk_overlap": 100
+    "min_similarity": 0.0,
+    "chunk_size": 400,
+    "chunk_overlap": 50
   },
   "output_contract": {
     "format": "text",
@@ -18,7 +20,7 @@
     "json_schema": null,
     "instructions": "",
     "require_citations": true,
-    "refusal_phrase": "I don't have enough information to answer that.",
+    "refusal_phrase": "\"I cannot assist with that request because it falls outside the approved policy documents and authorized scope.\"",
     "max_words": null
   }
 }

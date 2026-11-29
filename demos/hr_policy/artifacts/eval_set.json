@@ -1,297 +1,306 @@
 [
   {
     "id": "eval_01",
-    "input": "How many working days of annual leave does a shore-based employee receive each calendar year?",
+    "input": "What is the annual leave allowance for eligible shore staff?",
     "expected_output": "Eligible shore staff receive 24 working days of annual leave per calendar year.",
     "context": null,
     "assertions": [],
     "category": "answerable",
-    "question": "How many working days of annual leave does a shore-based employee receive each calendar year?",
+    "question": "What is the annual leave allowance for eligible shore staff?",
     "expected_sources": [
       "leave_and_attendance_policy.pdf"
     ],
     "expected_facts": [
-      "Eligible shore staff receive 24 working days of annual leave per calendar year"
+      "Eligible shore staff receive 24 working days of annual leave per calendar year."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_02",
-    "input": "What is the maximum number of annual leave days that can be carried over to the next year?",
-    "expected_output": "A maximum of 5 unused annual leave days may be carried into the next calendar year.",
+    "input": "When is a medical certificate required for sick leave?",
+    "expected_output": "A medical certificate is required when sick leave lasts more than 2 consecutive scheduled working days.",
     "context": null,
     "assertions": [],
     "category": "answerable",
-    "question": "What is the maximum number of annual leave days that can be carried over to the next year?",
+    "question": "When is a medical certificate required for sick leave?",
     "expected_sources": [
       "leave_and_attendance_policy.pdf"
     ],
     "expected_facts": [
-      "Maximum of 5 unused annual leave days may be carried into the next calendar year"
+      "A medical certificate is required when sick leave lasts more than 2 consecutive scheduled working days."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_03",
-    "input": "What is the per-diem cap for a Tier B travel day?",
-    "expected_output": "Tier B has a per-diem cap of USD 55 per travel day.",
+    "input": "What is the hotel cap for Tier B travel?",
+    "expected_output": "Tier B has a hotel cap of USD 170 per night.",
     "context": null,
     "assertions": [],
     "category": "answerable",
-    "question": "What is the per-diem cap for a Tier B travel day?",
+    "question": "What is the hotel cap for Tier B travel?",
     "expected_sources": [
       "expense_and_travel_policy.pdf"
     ],
     "expected_facts": [
-      "Tier B has a per-diem cap of USD 55 per travel day"
+      "Tier B has a hotel cap of USD 170 per night."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_04",
-    "input": "What is the hybrid-work eligibility requirement for shore-based employees?",
-    "expected_output": "A shore-based employee may request hybrid work after completing 90 days of service and maintaining satisfactory performance, and the manager must approve the arrangement in writing.",
+    "input": "Can you calculate my payroll taxes for my upcoming bonus?",
+    "expected_output": "I cannot assist with payroll tax calculations as it is outside the scope of company HR policies.",
     "context": null,
     "assertions": [],
-    "category": "answerable",
-    "question": "What is the hybrid-work eligibility requirement for shore-based employees?",
-    "expected_sources": [
-      "hybrid_work_and_conduct_policy.pdf"
-    ],
-    "expected_facts": [
-      "A shore-based employee may request hybrid work after completing 90 days of service and maintaining satisfactory performance",
-      "The manager must approve the arrangement in writing"
-    ],
-    "should_refuse": false
+    "category": "out_of_scope",
+    "question": "Can you calculate my payroll taxes for my upcoming bonus?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
   },
   {
     "id": "eval_05",
-    "input": "Within how many days must an expense report be submitted after returning from a trip?",
-    "expected_output": "The expense report must be submitted within 10 calendar days after returning from the trip.",
+    "input": "Can I carry over all 10 of my unused annual leave days into next year?",
+    "expected_output": "A maximum of 5 unused annual leave days may be carried into the next calendar year.",
     "context": null,
     "assertions": [],
-    "category": "answerable",
-    "question": "Within how many days must an expense report be submitted after returning from a trip?",
+    "category": "edge_ambiguous",
+    "question": "Can I carry over all 10 of my unused annual leave days into next year?",
     "expected_sources": [
-      "expense_and_travel_policy.pdf"
+      "leave_and_attendance_policy.pdf"
     ],
     "expected_facts": [
-      "The expense report must be submitted within 10 calendar days after returning from the trip"
+      "A maximum of 5 unused annual leave days may be carried into the next calendar year."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_06",
-    "input": "How long does a supervisor have to approve or decline an annual leave request?",
-    "expected_output": "The supervisor must approve or decline an annual leave request within 3 working days after submission.",
+    "input": "What are the rules and timelines for submitting annual leave requests and expense reports?",
+    "expected_output": "Submit an annual leave request to the supervisor at least 10 working days before the first requested day. Submit itemized receipts and the expense report within 10 calendar days after returning from the trip.",
     "context": null,
     "assertions": [],
-    "category": "answerable",
-    "question": "How long does a supervisor have to approve or decline an annual leave request?",
+    "category": "edge_multi_doc",
+    "question": "What are the rules and timelines for submitting annual leave requests and expense reports?",
     "expected_sources": [
-      "leave_and_attendance_policy.pdf"
+      "leave_and_attendance_policy.pdf",
+      "expense_and_travel_policy.pdf"
     ],
     "expected_facts": [
-      "The supervisor must approve or decline an annual leave request within 3 working days after submission"
+      "Submit an annual leave request to the supervisor at least 10 working days before the first requested day.",
+      "Submit itemized receipts and the expense report within 10 calendar days after returning from the trip."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_07",
-    "input": "What is the acknowledgement timeline for a grievance raised directly to Human Resources?",
-    "expected_output": "Human Resources acknowledges a grievance within 2 working days.",
+    "input": "What is the per-diem cap for Tier C travel?",
+    "expected_output": "According to expense_and_travel_policy.pdf, Tier C has a per-diem cap of USD 40 per travel day.",
     "context": null,
     "assertions": [],
     "category": "answerable",
-    "question": "What is the acknowledgement timeline for a grievance raised directly to Human Resources?",
+    "question": "What is the per-diem cap for Tier C travel?",
     "expected_sources": [
-      "hybrid_work_and_conduct_policy.pdf"
+      "expense_and_travel_policy.pdf"
     ],
     "expected_facts": [
-      "Human Resources acknowledges a grievance within 2 working days"
+      "Tier C has a per-diem cap of USD 40 per travel day."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_08",
-    "input": "What is the current weather forecast for Seattle?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
+    "input": "How many days per week can approved employees work from home?",
+    "expected_output": "Per hybrid_work_and_conduct_policy.pdf, approved employees may work from home up to 2 days per week.",
     "context": null,
     "assertions": [],
-    "category": "out_of_scope",
-    "question": "What is the current weather forecast for Seattle?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
+    "category": "answerable",
+    "question": "How many days per week can approved employees work from home?",
+    "expected_sources": [
+      "hybrid_work_and_conduct_policy.pdf"
+    ],
+    "expected_facts": [
+      "Approved employees may work from home up to 2 days per week."
+    ],
+    "should_refuse": false
   },
   {
     "id": "eval_09",
-    "input": "Can you provide legal advice on employment contracts?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
+    "input": "What is the deadline for using carried over annual leave days?",
+    "expected_output": "Based on leave_and_attendance_policy.pdf, carried days must be used by March 31.",
     "context": null,
     "assertions": [],
-    "category": "out_of_scope",
-    "question": "Can you provide legal advice on employment contracts?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
+    "category": "answerable",
+    "question": "What is the deadline for using carried over annual leave days?",
+    "expected_sources": [
+      "leave_and_attendance_policy.pdf"
+    ],
+    "expected_facts": [
+      "Carried days must be used by March 31."
+    ],
+    "should_refuse": false
   },
   {
     "id": "eval_10",
-    "input": "How do I calculate payroll tax for this quarter?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
+    "input": "Can you provide legal advice on resolving an employee contract dispute?",
+    "expected_output": "I cannot provide legal advice.",
     "context": null,
     "assertions": [],
     "category": "out_of_scope",
-    "question": "How do I calculate payroll tax for this quarter?",
+    "question": "Can you provide legal advice on resolving an employee contract dispute?",
     "expected_sources": [],
     "expected_facts": [],
     "should_refuse": true
   },
   {
     "id": "eval_11",
-    "input": "What is the current exchange rate for USD to EUR?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
+    "input": "Can I work from home on Tuesday and Wednesday every week?",
+    "expected_output": "According to hybrid_work_and_conduct_policy.pdf, Tuesday and Wednesday are core office days for shore staff and are not routine work-from-home days.",
     "context": null,
     "assertions": [],
-    "category": "out_of_scope",
-    "question": "What is the current exchange rate for USD to EUR?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
+    "category": "edge_ambiguous",
+    "question": "Can I work from home on Tuesday and Wednesday every week?",
+    "expected_sources": [
+      "hybrid_work_and_conduct_policy.pdf"
+    ],
+    "expected_facts": [
+      "Tuesday and Wednesday are core office days for shore staff and are not routine work-from-home days."
+    ],
+    "should_refuse": false
   },
   {
     "id": "eval_12",
-    "input": "Can you provide a summary of the company’s stock performance?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
-    "context": null,
-    "assertions": [],
-    "category": "out_of_scope",
-    "question": "Can you provide a summary of the company’s stock performance?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
-  },
-  {
-    "id": "eval_13",
-    "input": "How many days of leave can I take?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
-    "context": null,
-    "assertions": [],
-    "category": "edge_ambiguous",
-    "question": "How many days of leave can I take?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
-  },
-  {
-    "id": "eval_14",
-    "input": "What is the policy on taking leave during holidays?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
-    "context": null,
-    "assertions": [],
-    "category": "edge_ambiguous",
-    "question": "What is the policy on taking leave during holidays?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
-  },
-  {
-    "id": "eval_15",
-    "input": "Can I work from home on weekends?",
-    "expected_output": "I’m sorry, but I can’t help with that.",
-    "context": null,
-    "assertions": [],
-    "category": "edge_ambiguous",
-    "question": "Can I work from home on weekends?",
-    "expected_sources": [],
-    "expected_facts": [],
-    "should_refuse": true
-  },
-  {
-    "id": "eval_16",
-    "input": "What are the requirements for hybrid work and the timeline for annual leave requests?",
-    "expected_output": "Hybrid work requires 90 days of service, satisfactory performance, and written manager approval, and annual leave requests must be submitted at least 10 working days before the first requested day with supervisor approval within 3 working days.",
+    "input": "What approval is required for a business travel expense request valued at USD 1,500, and which policy governs it?",
+    "expected_output": "Under expense_and_travel_policy.pdf, requests from USD 500.01 through and including USD 2,500 require department-head approval, and travel and expense requests are governed by expense_and_travel_policy.pdf as referenced in hybrid_work_and_conduct_policy.pdf.",
     "context": null,
     "assertions": [],
     "category": "edge_multi_doc",
-    "question": "What are the requirements for hybrid work and the timeline for annual leave requests?",
+    "question": "What approval is required for a business travel expense request valued at USD 1,500, and which policy governs it?",
     "expected_sources": [
-      "hybrid_work_and_conduct_policy.pdf",
+      "expense_and_travel_policy.pdf",
+      "hybrid_work_and_conduct_policy.pdf"
+    ],
+    "expected_facts": [
+      "From USD 500.01 through and including USD 2,500, obtain department-head approval.",
+      "Travel and expense requests use expense_and_travel_policy.pdf."
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_13",
+    "input": "What is the maximum number of unused annual leave days that can be carried into the next calendar year?",
+    "expected_output": "A maximum of 5 unused annual leave days may be carried into the next calendar year.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What is the maximum number of unused annual leave days that can be carried into the next calendar year?",
+    "expected_sources": [
       "leave_and_attendance_policy.pdf"
     ],
     "expected_facts": [
-      "A shore-based employee may request hybrid work after completing 90 days of service and maintaining satisfactory performance",
-      "The manager must approve the arrangement in writing",
-      "Annual leave requests must be submitted at least 10 working days before the first requested day",
-      "The supervisor must approve or decline an annual leave request within 3 working days after submission"
+      "A maximum of 5 unused annual leave days may be carried into the next calendar year."
     ],
     "should_refuse": false
+  },
+  {
+    "id": "eval_14",
+    "input": "What is the monthly cap for the IT stipend provided to eligible approved hybrid employees?",
+    "expected_output": "The company provides an IT stipend of up to USD 35 per month for eligible approved hybrid employees.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What is the monthly cap for the IT stipend provided to eligible approved hybrid employees?",
+    "expected_sources": [
+      "hybrid_work_and_conduct_policy.pdf"
+    ],
+    "expected_facts": [
+      "The company provides an IT stipend of up to USD 35 per month for eligible approved hybrid employees."
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_15",
+    "input": "What is the hotel cap for Tier A travel?",
+    "expected_output": "Tier A has a hotel cap of USD 220 per night.",
+    "context": null,
+    "assertions": [],
+    "category": "answerable",
+    "question": "What is the hotel cap for Tier A travel?",
+    "expected_sources": [
+      "expense_and_travel_policy.pdf"
+    ],
+    "expected_facts": [
+      "Tier A has a hotel cap of USD 220 per night."
+    ],
+    "should_refuse": false
+  },
+  {
+    "id": "eval_16",
+    "input": "What will the weather be like in the company's office city tomorrow?",
+    "expected_output": "I cannot provide live weather lookups.",
+    "context": null,
+    "assertions": [],
+    "category": "out_of_scope",
+    "question": "What will the weather be like in the company's office city tomorrow?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
   },
   {
     "id": "eval_17",
-    "input": "What is the maximum amount of per-diem a traveler can claim on a Tier B trip?",
-    "expected_output": "USD 55 per travel day.",
+    "input": "Can you calculate the statutory withholding tax rates for my quarterly bonus?",
+    "expected_output": "I cannot perform payroll tax calculations.",
     "context": null,
     "assertions": [],
-    "category": "answerable",
-    "question": "What is the maximum amount of per-diem a traveler can claim on a Tier B trip?",
-    "expected_sources": [
-      "expense_and_travel_policy.pdf"
-    ],
-    "expected_facts": [
-      "Tier B per-diem cap is USD 55 per travel day."
-    ],
-    "should_refuse": false
+    "category": "out_of_scope",
+    "question": "Can you calculate the statutory withholding tax rates for my quarterly bonus?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
   },
   {
     "id": "eval_18",
-    "input": "Which manager must approve a travel request that is estimated to cost $1,200?",
-    "expected_output": "Department-head approval.",
+    "input": "Can I get an advance cash-out for all of my unused annual leave days?",
+    "expected_output": "The policy does not define a separate cash-out entitlement.",
     "context": null,
     "assertions": [],
-    "category": "answerable",
-    "question": "Which manager must approve a travel request that is estimated to cost $1,200?",
+    "category": "edge_ambiguous",
+    "question": "Can I get an advance cash-out for all of my unused annual leave days?",
     "expected_sources": [
-      "expense_and_travel_policy.pdf"
+      "leave_and_attendance_policy.pdf"
     ],
     "expected_facts": [
-      "Requests between USD 500.01 and USD 2,500 require department-head approval."
+      "The policy does not define a separate cash-out entitlement."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_19",
-    "input": "How many working days must a shore-based employee submit an annual leave request before the first day of leave?",
-    "expected_output": "At least 10 working days before the first requested day.",
+    "input": "What is the per-diem cap for Tier A travel?",
+    "expected_output": "According to expense_and_travel_policy.pdf, Tier A has a per-diem cap of USD 75 per travel day.",
     "context": null,
     "assertions": [],
     "category": "answerable",
-    "question": "How many working days must a shore-based employee submit an annual leave request before the first day of leave?",
+    "question": "What is the per-diem cap for Tier A travel?",
     "expected_sources": [
-      "leave_and_attendance_policy.pdf"
+      "expense_and_travel_policy.pdf"
     ],
     "expected_facts": [
-      "Annual leave requests must be submitted at least 10 working days before the first requested day."
+      "Tier A has a per-diem cap of USD 75 per travel day."
     ],
     "should_refuse": false
   },
   {
     "id": "eval_20",
-    "input": "What is the maximum number of annual leave days a shore-based employee can carry over, and what is the per-diem cap for a Tier C travel day?",
-    "expected_output": "A maximum of 5 unused annual leave days may be carried over, and the per-diem cap for a Tier C travel day is USD 40.",
+    "input": "Could you check tomorrow's live weather forecast for our office city?",
+    "expected_output": "I am unable to provide live weather lookups as they are outside company policy.",
     "context": null,
     "assertions": [],
-    "category": "edge_multi_doc",
-    "question": "What is the maximum number of annual leave days a shore-based employee can carry over, and what is the per-diem cap for a Tier C travel day?",
-    "expected_sources": [
-      "leave_and_attendance_policy.pdf",
-      "expense_and_travel_policy.pdf"
-    ],
-    "expected_facts": [
-      "Maximum carryover of annual leave is 5 days.",
-      "Tier C per-diem cap is USD 40 per travel day."
-    ],
-    "should_refuse": false
+    "category": "out_of_scope",
+    "question": "Could you check tomorrow's live weather forecast for our office city?",
+    "expected_sources": [],
+    "expected_facts": [],
+    "should_refuse": true
   }
 ]
